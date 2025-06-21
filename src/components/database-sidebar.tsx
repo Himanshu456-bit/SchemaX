@@ -27,7 +27,7 @@ export function DatabaseSidebar({ tableNames }: DatabaseSidebarProps) {
             <AccordionTrigger className="font-semibold text-base py-2 hover:no-underline">
               <div className="flex items-center gap-2">
                 <Database className="h-4 w-4" />
-                <span>sql_flow_db</span>
+                <span>schemax_db</span>
               </div>
             </AccordionTrigger>
             <AccordionContent className="pl-4 pt-1">

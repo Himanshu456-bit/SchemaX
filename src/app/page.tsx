@@ -71,16 +71,16 @@ export default function Home() {
     // Client-side only effects
     setQuery(initialQuery)
     try {
-      const storedHistory = localStorage.getItem("sql-flow-history")
+      const storedHistory = localStorage.getItem("schemax-history")
       if (storedHistory) setHistory(JSON.parse(storedHistory))
       
-      const storedQueries = localStorage.getItem("sql-flow-saved-queries")
+      const storedQueries = localStorage.getItem("schemax-saved-queries")
       if (storedQueries) setSavedQueries(JSON.parse(storedQueries))
 
-      const storedSchemas = localStorage.getItem("sql-flow-tables-schemas")
+      const storedSchemas = localStorage.getItem("schemax-tables-schemas")
       if (storedSchemas) setTablesSchemas(JSON.parse(storedSchemas))
       
-      const storedData = localStorage.getItem("sql-flow-tables-data")
+      const storedData = localStorage.getItem("schemax-tables-data")
       if (storedData) setTablesData(JSON.parse(storedData))
 
     } catch (e) {
@@ -93,7 +93,7 @@ export default function Home() {
     const updatedHistory = [newQuery, ...history.filter((h) => h !== newQuery)].slice(0, 50)
     setHistory(updatedHistory)
     try {
-      localStorage.setItem("sql-flow-history", JSON.stringify(updatedHistory))
+      localStorage.setItem("schemax-history", JSON.stringify(updatedHistory))
     } catch (e) {
       console.error("Failed to write to localStorage", e)
     }
@@ -465,8 +465,8 @@ export default function Home() {
         setResults(lastResult)
 
         try {
-          localStorage.setItem("sql-flow-tables-schemas", JSON.stringify(tempTablesSchemas))
-          localStorage.setItem("sql-flow-tables-data", JSON.stringify(tempTablesData))
+          localStorage.setItem("schemax-tables-schemas", JSON.stringify(tempTablesSchemas))
+          localStorage.setItem("schemax-tables-data", JSON.stringify(tempTablesData))
         } catch (e) {
           console.error("Failed to write to localStorage", e)
         }
@@ -490,7 +490,7 @@ export default function Home() {
     const updatedSavedQueries = [newSavedQuery, ...savedQueries.filter(q => q.name !== name)]
     setSavedQueries(updatedSavedQueries)
     try {
-      localStorage.setItem("sql-flow-saved-queries", JSON.stringify(updatedSavedQueries))
+      localStorage.setItem("schemax-saved-queries", JSON.stringify(updatedSavedQueries))
     } catch (e) {
       console.error("Failed to write to localStorage", e)
     }
@@ -501,7 +501,7 @@ export default function Home() {
     const updatedQueries = savedQueries.filter((q) => q.name !== name)
     setSavedQueries(updatedQueries)
     try {
-      localStorage.setItem("sql-flow-saved-queries", JSON.stringify(updatedQueries))
+      localStorage.setItem("schemax-saved-queries", JSON.stringify(updatedQueries))
     } catch (e) {
       console.error("Failed to write to localStorage", e)
     }
@@ -511,7 +511,7 @@ export default function Home() {
   const handleClearHistory = () => {
     setHistory([])
     try {
-      localStorage.removeItem('sql-flow-history')
+      localStorage.removeItem('schemax-history')
     } catch (e) {
       console.error("Failed to clear history from localStorage", e)
     }

@@ -28,7 +28,7 @@ export function ThemeProvider({
     if (typeof window === "undefined") {
       return "system"
     }
-    return (localStorage.getItem("sql-flow-theme") as Theme) || "system"
+    return (localStorage.getItem("schemax-theme") as Theme) || "system"
   })
 
   useEffect(() => {
@@ -59,7 +59,7 @@ export function ThemeProvider({
   const value = {
     theme,
     setTheme: (newTheme: Theme) => {
-      localStorage.setItem("sql-flow-theme", newTheme)
+      localStorage.setItem("schemax-theme", newTheme)
       setTheme(newTheme)
     },
   }
