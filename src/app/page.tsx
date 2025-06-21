@@ -386,8 +386,27 @@ export default function Home() {
               const columnListStr = insertMatch[2]
               const valuesGroupsStr = insertMatch[3]
 
-              const valuesGroups = valuesGroupsStr.match(/\(([^)]+)\)/g)
-              if (!valuesGroups) {
+              const valuesGroups: string[] = []
+              let parenBalance = 0
+              let groupStart = -1
+
+              for (let i = 0; i < valuesGroupsStr.length; i++) {
+                const char = valuesGroupsStr[i]
+                if (char === '(') {
+                  if (parenBalance === 0) {
+                    groupStart = i
+                  }
+                  parenBalance++
+                } else if (char === ')') {
+                  parenBalance--
+                  if (parenBalance === 0 && groupStart !== -1) {
+                    valuesGroups.push(valuesGroupsStr.substring(groupStart, i + 1))
+                    groupStart = -1
+                  }
+                }
+              }
+
+              if (valuesGroups.length === 0) {
                   throw new Error("Invalid VALUES clause in INSERT statement.");
               }
       
