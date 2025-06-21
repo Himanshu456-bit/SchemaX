@@ -13,7 +13,7 @@ import { QueryEditorPanel } from "@/components/query-editor-panel"
 import { ResultsPanel } from "@/components/results-panel"
 import { SidePanel } from "@/components/side-panel"
 
-const initialQuery = `SELECT * FROM users WHERE country = 'USA';`
+const initialQuery = `SELECT * FROM users;`
 
 const mockData = {
   users: {
@@ -33,6 +33,27 @@ const mockData = {
     ],
   },
 }
+
+const schemas = {
+  users: {
+    headers: ["Field", "Type", "Null", "Key", "Default", "Extra"],
+    rows: [
+      ["id", "INT", "NO", "PRI", "NULL", ""],
+      ["name", "VARCHAR(255)", "NO", "", "NULL", ""],
+      ["email", "VARCHAR(255)", "NO", "UNI", "NULL", ""],
+      ["country", "VARCHAR(255)", "YES", "", "NULL", ""],
+    ],
+  },
+  products: {
+    headers: ["Field", "Type", "Null", "Key", "Default", "Extra"],
+    rows: [
+      ["product_id", "INT", "NO", "PRI", "NULL", ""],
+      ["product_name", "VARCHAR(255)", "NO", "", "NULL", ""],
+      ["price", "DECIMAL(10, 2)", "NO", "", "NULL", ""],
+      ["stock", "INT", "YES", "", "0", ""],
+    ],
+  },
+};
 
 export default function Home() {
   const [query, setQuery] = useState<string>("")
@@ -56,7 +77,7 @@ export default function Home() {
       console.error("Failed to read from localStorage", e)
       toast({ variant: "destructive", title: "Could not load saved data" })
     }
-  }, [])
+  }, [toast])
 
   const updateHistory = (newQuery: string) => {
     const updatedHistory = [newQuery, ...history.filter((h) => h !== newQuery)].slice(0, 50)
@@ -81,23 +102,50 @@ export default function Home() {
 
     setTimeout(() => {
       try {
-        if (query.toLowerCase().includes("from users")) {
-          setResults(mockData.users)
-        } else if (query.toLowerCase().includes("from products")) {
-          setResults(mockData.products)
-        } else if (query.toLowerCase().includes("error")) {
-          throw new Error("Syntax error near 'error' keyword.")
+        const lowerCaseQuery = query.toLowerCase().trim().replace(/;$/, "");
+
+        // Handle DESCRIBE
+        const describeMatch = lowerCaseQuery.match(/^describe\s+([a-zA-Z_]+)$/);
+        if (describeMatch) {
+          const tableName = describeMatch[1] as keyof typeof schemas;
+          if (tableName in schemas) {
+            setResults(schemas[tableName]);
+          } else {
+            throw new Error(`Table '${tableName}' doesn't exist.`);
+          }
+        } else if (lowerCaseQuery.startsWith("select")) {
+          // Handle SELECT
+          const selectMatch = lowerCaseQuery.match(/from\s+([a-zA-Z_]+)/);
+          if (selectMatch) {
+            const tableName = selectMatch[1] as keyof typeof mockData;
+            if (tableName in mockData) {
+              setResults(mockData[tableName]);
+            } else {
+              throw new Error(`Table '${tableName}' doesn't exist.`);
+            }
+          } else {
+            throw new Error("Invalid SELECT statement. Missing FROM clause.");
+          }
+        } else if (lowerCaseQuery.includes("error")) {
+          throw new Error("Syntax error near 'error' keyword.");
         } else {
-          setResults({ headers: ["Status"], rows: [["Query executed successfully."]] })
+          setResults({
+            headers: ["Status"],
+            rows: [["Query executed successfully."]],
+          });
         }
       } catch (e: any) {
-        const errorMessage = e.message || "An unknown error occurred."
-        setError(errorMessage)
-        toast({ variant: "destructive", title: "Query Error", description: errorMessage })
+        const errorMessage = e.message || "An unknown error occurred.";
+        setError(errorMessage);
+        toast({
+          variant: "destructive",
+          title: "Query Error",
+          description: errorMessage,
+        });
       } finally {
-        setIsLoading(false)
+        setIsLoading(false);
       }
-    }, 1500)
+    }, 1000);
   }
 
   const handleSaveQuery = (name: string) => {
