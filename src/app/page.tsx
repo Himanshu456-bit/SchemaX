@@ -150,6 +150,7 @@ export default function Home() {
           const updateMatch = cleanedQuery.match(/^update\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s+set\s+([\s\S]+?)(?:\s+where\s+([\s\S]+))?$/i);
           const dropTableMatch = lowerCaseQuery.match(/^drop\s+table\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?$/);
           const deleteMatch = cleanedQuery.match(/^delete\s+from\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?(?:\s+where\s+([\s\S]+))?$/i);
+          const alterTableMatch = cleanedQuery.match(/^alter\s+table\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s+(.*)$/i);
           
           if (deleteMatch) {
             const tableName = deleteMatch[1];
@@ -195,6 +196,71 @@ export default function Home() {
             messages.push(message);
             lastResult = { headers: ["Status"], rows: [[message]] };
 
+          } else if (alterTableMatch) {
+            const tableName = alterTableMatch[1];
+            const alterClause = alterTableMatch[2].trim();
+        
+            if (!tempTablesSchemas[tableName]) {
+              throw new Error(`Table '${tableName}' doesn't exist.`);
+            }
+        
+            const addColumnMatch = alterClause.match(/^add\s+(?:column\s+)?(["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)\s+(.*)/i);
+            const dropColumnMatch = alterClause.match(/^(?:drop\s+column|drop)\s+(["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)/i);
+            const modifyColumnMatch = alterClause.match(/^(?:modify\s+column|modify|alter\s+column|alter)\s+(["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)\s+(.*)/i);
+        
+            if (addColumnMatch) {
+              const columnName = addColumnMatch[2];
+              const columnType = addColumnMatch[3].toUpperCase();
+        
+              const tableSchema = tempTablesSchemas[tableName];
+              if (tableSchema.rows.some(r => r[0].toLowerCase() === columnName.toLowerCase())) {
+                throw new Error(`Column '${columnName}' already exists in table '${tableName}'.`);
+              }
+              tableSchema.rows.push([columnName, columnType, "YES", "", "NULL", ""]);
+        
+              const tableData = tempTablesData[tableName];
+              tableData.headers.push(columnName);
+              tableData.rows.forEach(row => row.push("NULL"));
+        
+              const message = `Table '${tableName}' altered, column '${columnName}' added.`;
+              messages.push(message);
+              lastResult = { headers: ["Status"], rows: [[message]] };
+            } else if (dropColumnMatch) {
+              const columnName = dropColumnMatch[2];
+              const tableSchema = tempTablesSchemas[tableName];
+              const tableData = tempTablesData[tableName];
+        
+              const columnIndex = tableData.headers.findIndex(h => h.toLowerCase() === columnName.toLowerCase());
+              if (columnIndex === -1) {
+                throw new Error(`Column '${columnName}' does not exist in table '${tableName}'.`);
+              }
+        
+              tableData.headers.splice(columnIndex, 1);
+              tableData.rows.forEach(row => row.splice(columnIndex, 1));
+              
+              tableSchema.rows = tableSchema.rows.filter(row => row[0].toLowerCase() !== columnName.toLowerCase());
+        
+              const message = `Table '${tableName}' altered, column '${columnName}' dropped.`;
+              messages.push(message);
+              lastResult = { headers: ["Status"], rows: [[message]] };
+            } else if (modifyColumnMatch) {
+              const columnName = modifyColumnMatch[2];
+              const newType = modifyColumnMatch[3].toUpperCase();
+              const tableSchema = tempTablesSchemas[tableName];
+        
+              const columnSchemaRow = tableSchema.rows.find(row => row[0].toLowerCase() === columnName.toLowerCase());
+              if (!columnSchemaRow) {
+                throw new Error(`Column '${columnName}' does not exist in table '${tableName}'.`);
+              }
+        
+              columnSchemaRow[1] = newType;
+              
+              const message = `Table '${tableName}' altered, column '${columnName}' modified.`;
+              messages.push(message);
+              lastResult = { headers: ["Status"], rows: [[message]] };
+            } else {
+              throw new Error(`Unsupported ALTER TABLE clause: ${alterClause}`);
+            }
           } else if (dropTableMatch) {
             const tableName = dropTableMatch[1];
             if (!(tableName in tempTablesSchemas)) {
