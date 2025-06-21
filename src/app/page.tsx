@@ -626,7 +626,7 @@ export default function Home() {
                         <Table /> Results
                     </TabsTrigger>
                     <TabsTrigger value="side" className="h-full flex-col gap-1 rounded-none text-xs">
-                        <History /> Panels
+                        <History /> History
                     </TabsTrigger>
                 </TabsList>
             </Tabs>

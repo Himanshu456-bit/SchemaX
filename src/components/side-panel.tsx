@@ -14,10 +14,7 @@ interface SidePanelProps {
 export function SidePanel({ history, onSelectQuery, onClearHistory }: SidePanelProps) {
   return (
     <div className="flex h-full flex-col">
-      <div className="p-2 border-b bg-muted/50">
-        <h2 className="text-lg font-semibold px-2 font-headline">Panels</h2>
-      </div>
-      <ScrollArea className="flex-1 overflow-y-auto p-2 space-y-4">
+      <ScrollArea className="flex-1 overflow-y-auto p-2 pt-0 space-y-4">
         <Card>
           <CardHeader className="flex flex-row items-center justify-between p-4">
             <CardTitle className="text-base font-headline flex items-center gap-2">
