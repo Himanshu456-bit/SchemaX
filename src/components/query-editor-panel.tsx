@@ -84,9 +84,6 @@ export function QueryEditorPanel({ query, setQuery, onExecute, onSave, isLoading
               </DialogFooter>
             </DialogContent>
           </Dialog>
-          <Button variant="ghost" size="sm" onClick={() => setQuery("")}>
-            <Trash2 /> Clear
-          </Button>
         </div>
       </div>
       <div className="flex-1 p-2 flex flex-col">
@@ -97,6 +94,10 @@ export function QueryEditorPanel({ query, setQuery, onExecute, onSave, isLoading
             className="h-full resize-none font-code text-base transition-colors focus:border-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
             placeholder="-- Write your SQL query here, e.g., SELECT * FROM users;"
           />
+          <Button variant="ghost" size="sm" onClick={() => setQuery("")} className="absolute bottom-3 right-3 z-20 h-8 w-8 p-0 opacity-50 hover:opacity-100">
+            <Trash2 className="h-4 w-4" />
+            <span className="sr-only">Clear</span>
+          </Button>
         </div>
       </div>
     </div>
