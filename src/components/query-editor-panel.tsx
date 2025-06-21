@@ -97,7 +97,7 @@ export function QueryEditorPanel({ query, setQuery, onExecute, onSave, isLoading
         <Textarea
           value={query}
           onChange={(e) => setQuery(e.target.value)}
-          className="h-full resize-none border-0 focus-visible:ring-0 focus-visible:ring-offset-0 font-code text-base bg-background"
+          className="h-full resize-none font-code text-base"
           placeholder="-- Write your SQL query here, e.g., SELECT * FROM users;"
         />
       </div>

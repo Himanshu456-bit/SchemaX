@@ -56,7 +56,7 @@ export default function Home() {
       console.error("Failed to read from localStorage", e)
       toast({ variant: "destructive", title: "Could not load saved data" })
     }
-  }, [toast])
+  }, [])
 
   const updateHistory = (newQuery: string) => {
     const updatedHistory = [newQuery, ...history.filter((h) => h !== newQuery)].slice(0, 50)

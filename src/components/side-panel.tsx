@@ -37,9 +37,9 @@ export function SidePanel({ history, savedQueries, onSelectQuery, onDeleteSavedQ
               <CardContent className="p-0">
                 {history.length > 0 ? (
                   history.map((h, i) => (
-                    <div key={i} className="flex items-center justify-between p-2.5 border-t hover:bg-secondary/50 cursor-pointer" onClick={() => onSelectQuery(h)}>
+                    <button key={i} onClick={() => onSelectQuery(h)} className="w-full text-left p-2.5 border-t hover:bg-secondary/50 block">
                       <pre className="font-code text-sm truncate">{h}</pre>
-                    </div>
+                    </button>
                   ))
                 ) : (
                   <p className="text-sm text-muted-foreground p-4">No history yet.</p>
@@ -56,10 +56,10 @@ export function SidePanel({ history, savedQueries, onSelectQuery, onDeleteSavedQ
                 {savedQueries.length > 0 ? (
                   savedQueries.map((q) => (
                     <div key={q.name} className="group flex items-center justify-between p-2.5 border-t hover:bg-secondary/50">
-                      <div className="cursor-pointer flex-1 overflow-hidden" onClick={() => onSelectQuery(q.query)}>
+                      <button onClick={() => onSelectQuery(q.query)} className="flex-1 overflow-hidden text-left">
                         <p className="font-semibold text-sm truncate">{q.name}</p>
                         <pre className="font-code text-xs text-muted-foreground truncate">{q.query}</pre>
-                      </div>
+                      </button>
                       <Button variant="ghost" size="icon" className="h-7 w-7 opacity-0 group-hover:opacity-100 flex-shrink-0" onClick={() => onDeleteSavedQuery(q.name)}>
                         <Trash2 className="h-4 w-4 text-destructive" />
                       </Button>
