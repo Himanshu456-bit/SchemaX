@@ -147,8 +147,83 @@ export default function Home() {
           const describeMatch = lowerCaseQuery.match(/^describe\s+(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)$/)
           const insertMatch = cleanedQuery.match(/^insert\s+into\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s*(?:\(([^)]+)\))?\s*values\s*(.*)/i)
           const selectMatch = lowerCaseQuery.match(/^select\s+.*from\s+(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)/)
+          const updateMatch = cleanedQuery.match(/^update\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s+set\s+([\s\S]+?)(?:\s+where\s+([\s\S]+))?$/i);
           
-          if (createTableMatch) {
+          if (updateMatch) {
+            const tableName = updateMatch[1];
+            const tableData = tempTablesData[tableName];
+            if (!tableData) {
+              throw new Error(`Table '${tableName}' doesn't exist.`);
+            }
+          
+            const setClause = updateMatch[2];
+            const whereClause = updateMatch[3];
+          
+            const setPairs = setClause.split(',').map(pair => {
+              const [key, value] = pair.split('=').map(p => p.trim());
+              const cleanedKey = key.replace(/["`]/g, '');
+              let cleanedValue: string | number = value;
+              if ((value.startsWith("'") && value.endsWith("'")) || (value.startsWith('"') && value.endsWith('"'))) {
+                cleanedValue = value.slice(1, -1);
+              } else {
+                const num = Number(value);
+                cleanedValue = isNaN(num) || value === '' ? value : num;
+              }
+              return { key: cleanedKey, value: cleanedValue };
+            });
+          
+            const headerIndicesToUpdate: { index: number, value: string | number }[] = [];
+            for (const pair of setPairs) {
+              const headerIndex = tableData.headers.findIndex(h => h.toLowerCase() === pair.key.toLowerCase());
+              if (headerIndex === -1) {
+                throw new Error(`Unknown column '${pair.key}' in '${tableName}'.`);
+              }
+              headerIndicesToUpdate.push({ index: headerIndex, value: pair.value });
+            }
+          
+            let affectedRows = 0;
+          
+            for (let i = 0; i < tableData.rows.length; i++) {
+              let rowMatches = false;
+              if (whereClause) {
+                const whereParts = whereClause.split('=').map(p => p.trim());
+                if (whereParts.length !== 2) {
+                  throw new Error("Unsupported WHERE clause. Only 'column = value' is supported.");
+                }
+                const whereCol = whereParts[0].replace(/["`]/g, '');
+                let whereVal: string | number = whereParts[1];
+                if ((whereVal.startsWith("'") && whereVal.endsWith("'")) || (whereVal.startsWith('"') && whereVal.endsWith('"'))) {
+                  whereVal = whereVal.slice(1, -1);
+                } else {
+                  const num = Number(whereVal);
+                  whereVal = isNaN(num) || whereVal === '' ? whereVal : num;
+                }
+          
+                const whereColIndex = tableData.headers.findIndex(h => h.toLowerCase() === whereCol.toLowerCase());
+                if (whereColIndex === -1) {
+                  throw new Error(`Unknown column '${whereCol}' in WHERE clause.`);
+                }
+                // Use == for type coercion since data can be string or number
+                if (tableData.rows[i][whereColIndex] == whereVal) {
+                  rowMatches = true;
+                }
+              } else {
+                rowMatches = true;
+              }
+          
+              if (rowMatches) {
+                for (const update of headerIndicesToUpdate) {
+                  tableData.rows[i][update.index] = update.value;
+                }
+                affectedRows++;
+              }
+            }
+            
+            const message = `${affectedRows} row(s) affected.`;
+            messages.push(message);
+            lastResult = { headers: ["Status"], rows: [[message]] };
+
+          } else if (createTableMatch) {
             const tableName = createTableMatch[1]
             if (tableName in tempTablesSchemas) {
               throw new Error(`Table '${tableName}' already exists.`)
