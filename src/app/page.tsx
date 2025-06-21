@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect } from "react"
@@ -68,7 +69,6 @@ export default function Home() {
   const { toast } = useToast()
 
   useEffect(() => {
-    // Client-side only effects
     setQuery(initialQuery)
     try {
       const storedHistory = localStorage.getItem("schemax-history")
@@ -111,14 +111,107 @@ export default function Home() {
     updateHistory(query)
 
     setTimeout(() => {
-      // Create temporary states to update within the loop
-      let tempTablesData = JSON.parse(JSON.stringify(tablesData)) // deep copy
-      let tempTablesSchemas = JSON.parse(JSON.stringify(tablesSchemas)) // deep copy
+      const parseSqlValues = (valueString: string) => {
+        const values = [];
+        let currentVal = '';
+        let inString = false;
+        let quoteChar = '';
+        let parenDepth = 0;
+      
+        for (let i = 0; i < valueString.length; i++) {
+          const char = valueString[i];
+      
+          if (inString) {
+            if (char === quoteChar) {
+              inString = false;
+            }
+            currentVal += char;
+          } else {
+            if (char === "'" || char === '"') {
+              inString = true;
+              quoteChar = char;
+              currentVal += char;
+            } else if (char === '(') {
+              parenDepth++;
+              currentVal += char;
+            } else if (char === ')') {
+              parenDepth--;
+              currentVal += char;
+            } else if (char === ',' && parenDepth === 0) {
+              values.push(currentVal.trim());
+              currentVal = '';
+            } else {
+              currentVal += char;
+            }
+          }
+        }
+        values.push(currentVal.trim());
+      
+        return values.map(v => {
+          if ((v.startsWith("'") && v.endsWith("'")) || (v.startsWith('"') && v.endsWith('"'))) {
+            return v.slice(1, -1);
+          }
+          if (v.toLowerCase() === 'null') return "NULL";
+          const num = Number(v);
+          return isNaN(num) || v === "" ? v : num;
+        });
+      };
+
+      const evaluateCondition = (operator: string, rowValue: any, conditionValue: any) => {
+        const numRowValue = Number(rowValue);
+        const numConditionValue = Number(conditionValue);
+    
+        if (typeof rowValue !== 'string' && !isNaN(numRowValue) && !isNaN(numConditionValue)) {
+            rowValue = numRowValue;
+            conditionValue = numConditionValue;
+        }
+
+        switch (operator) {
+            case '=': return rowValue == conditionValue;
+            case '!=': return rowValue != conditionValue;
+            case '>': return rowValue > conditionValue;
+            case '<': return rowValue < conditionValue;
+            case '>=': return rowValue >= conditionValue;
+            case '<=': return rowValue <= conditionValue;
+            default: return false;
+        }
+      }
+
+      const parseWhereClause = (whereClause: string | undefined): ((row: (string|number)[], headers: string[]) => boolean) => {
+        if (!whereClause) return () => true;
+    
+        const conditionMatch = whereClause.trim().match(/^["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s*(!=|>=|<=|=|>|<)\s*(.*)$/s);
+        if (!conditionMatch) {
+            throw new Error(`Unsupported WHERE clause format: ${whereClause}`);
+        }
+        
+        const [, column, operator, valueStr] = conditionMatch;
+        
+        let value: string|number = valueStr.trim();
+        if ((value.startsWith("'") && value.endsWith("'")) || (value.startsWith('"') && value.endsWith('"'))) {
+            value = value.slice(1, -1);
+        } else {
+            const num = Number(value);
+            value = isNaN(num) || value === '' ? value : num;
+        }
+    
+        return (row: (string|number)[], headers: string[]) => {
+            const colIndex = headers.findIndex(h => h.toLowerCase() === column.toLowerCase());
+            if (colIndex === -1) {
+                throw new Error(`Unknown column '${column}' in WHERE clause.`);
+            }
+            const rowValue = row[colIndex];
+            return evaluateCondition(operator, rowValue, value);
+        };
+      }
+
+
+      let tempTablesData = JSON.parse(JSON.stringify(tablesData))
+      let tempTablesSchemas = JSON.parse(JSON.stringify(tablesSchemas))
       let lastResult: QueryResult | null = null
       let messages: string[] = []
 
       try {
-        // Split query into individual statements
         const queries = query
           .split(';')
           .map(q => q.trim())
@@ -135,19 +228,18 @@ export default function Home() {
 
         for (const singleQuery of queries) {
           const cleanedQuery = singleQuery
-            .replace(/--.*$/gm, "") // remove single-line comments
-            .replace(/\/\*[\s\S]*?\*\//g, "") // remove multi-line comments
+            .replace(/--.*$/gm, "")
+            .replace(/\/\*[\s\S]*?\*\//g, "")
             .trim()
 
           if (!cleanedQuery) continue
 
           const lowerCaseQuery = cleanedQuery.toLowerCase()
 
-          // More robust regexes for parsing
           const createTableMatch = lowerCaseQuery.match(/^create\s+table\s+(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)\s*\(([\s\S]+)\)/)
           const describeMatch = lowerCaseQuery.match(/^describe\s+(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)$/)
           const insertMatch = cleanedQuery.match(/^insert\s+into\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s*(?:\(([^)]+)\))?\s*values\s*(.*)/i)
-          const selectMatch = lowerCaseQuery.match(/^select\s+.*from\s+(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)/)
+          const selectMatch = lowerCaseQuery.match(/^select\s+(.+?)\s+from\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?(?:\s+where\s+([\s\S]+))?$/)
           const updateMatch = cleanedQuery.match(/^update\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s+set\s+([\s\S]+?)(?:\s+where\s+([\s\S]+))?$/i);
           const dropTableMatch = lowerCaseQuery.match(/^drop\s+table\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?$/);
           const deleteMatch = cleanedQuery.match(/^delete\s+from\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?(?:\s+where\s+([\s\S]+))?$/i);
@@ -161,37 +253,17 @@ export default function Home() {
             }
           
             const whereClause = deleteMatch[2];
+            const filterRow = parseWhereClause(whereClause);
             let affectedRows = 0;
-          
-            if (!whereClause) {
-              affectedRows = tableData.rows.length;
-              tableData.rows = [];
-            } else {
-              const initialRowCount = tableData.rows.length;
-              const whereParts = whereClause.split('=').map(p => p.trim());
-              if (whereParts.length !== 2) {
-                throw new Error("Unsupported WHERE clause. Only 'column = value' is supported.");
+
+            const initialRowCount = tableData.rows.length;
+            tableData.rows = tableData.rows.filter(row => {
+              if (filterRow(row, tableData.headers)) {
+                return false; 
               }
-              const whereCol = whereParts[0].replace(/["`]/g, '');
-              let whereVal: string | number = whereParts[1];
-              if ((whereVal.startsWith("'") && whereVal.endsWith("'")) || (whereVal.startsWith('"') && whereVal.endsWith('"'))) {
-                whereVal = whereVal.slice(1, -1);
-              } else {
-                const num = Number(whereVal);
-                whereVal = isNaN(num) || whereVal === '' ? whereVal : num;
-              }
-          
-              const whereColIndex = tableData.headers.findIndex(h => h.toLowerCase() === whereCol.toLowerCase());
-              if (whereColIndex === -1) {
-                throw new Error(`Unknown column '${whereCol}' in WHERE clause.`);
-              }
-              
-              tableData.rows = tableData.rows.filter(row => {
-                return row[whereColIndex] != whereVal;
-              });
-          
-              affectedRows = initialRowCount - tableData.rows.length;
-            }
+              return true;
+            });
+            affectedRows = initialRowCount - tableData.rows.length;
             
             const message = `${affectedRows} row(s) affected.`;
             messages.push(message);
@@ -307,35 +379,10 @@ export default function Home() {
             }
           
             let affectedRows = 0;
+            const filterRow = parseWhereClause(whereClause);
           
             for (let i = 0; i < tableData.rows.length; i++) {
-              let rowMatches = false;
-              if (whereClause) {
-                const whereParts = whereClause.split('=').map(p => p.trim());
-                if (whereParts.length !== 2) {
-                  throw new Error("Unsupported WHERE clause. Only 'column = value' is supported.");
-                }
-                const whereCol = whereParts[0].replace(/["`]/g, '');
-                let whereVal: string | number = whereParts[1];
-                if ((whereVal.startsWith("'") && whereVal.endsWith("'")) || (whereVal.startsWith('"') && whereVal.endsWith('"'))) {
-                  whereVal = whereVal.slice(1, -1);
-                } else {
-                  const num = Number(whereVal);
-                  whereVal = isNaN(num) || whereVal === '' ? whereVal : num;
-                }
-          
-                const whereColIndex = tableData.headers.findIndex(h => h.toLowerCase() === whereCol.toLowerCase());
-                if (whereColIndex === -1) {
-                  throw new Error(`Unknown column '${whereCol}' in WHERE clause.`);
-                }
-                if (tableData.rows[i][whereColIndex] == whereVal) {
-                  rowMatches = true;
-                }
-              } else {
-                rowMatches = true;
-              }
-          
-              if (rowMatches) {
+              if (filterRow(tableData.rows[i], tableData.headers)) {
                 for (const update of headerIndicesToUpdate) {
                   tableData.rows[i][update.index] = update.value;
                 }
@@ -414,15 +461,8 @@ export default function Home() {
               const headers = tableData.headers
               
               for (const group of valuesGroups) {
-                const valuesStr = group.slice(1, -1) // remove parentheses
-                const values = valuesStr.split(',').map(v => {
-                  const trimmed = v.trim()
-                  if ((trimmed.startsWith("'") && trimmed.endsWith("'")) || (trimmed.startsWith('"') && trimmed.endsWith('"'))) {
-                    return trimmed.slice(1, -1)
-                  }
-                  const num = Number(trimmed)
-                  return isNaN(num) || trimmed === '' ? trimmed : num
-                })
+                const valuesStr = group.slice(1, -1)
+                const values = parseSqlValues(valuesStr)
         
                 let finalRow: (string|number)[] = new Array(headers.length).fill("NULL");
         
@@ -462,9 +502,34 @@ export default function Home() {
               throw new Error(`Table '${tableName}' doesn't exist.`)
             }
           } else if (selectMatch) {
-            const tableName = selectMatch[1]
+            const columnsStr = selectMatch[1].trim()
+            const tableName = selectMatch[2]
+            const whereClause = selectMatch[3]
+            
             if (tableName in tempTablesData) {
-              lastResult = tempTablesData[tableName]
+              const tableData = tempTablesData[tableName]
+              const filterRow = parseWhereClause(whereClause)
+              
+              let selectedRows = tableData.rows.filter(row => filterRow(row, tableData.headers));
+
+              if (columnsStr === '*') {
+                  lastResult = { headers: [...tableData.headers], rows: selectedRows };
+              } else {
+                  const selectedColumns = columnsStr.split(',').map(c => c.trim().replace(/["`]/g, ''));
+                  const newHeaders = selectedColumns;
+                  const newRows = selectedRows.map(row => {
+                      const newRow: (string|number)[] = [];
+                      selectedColumns.forEach(colName => {
+                          const index = tableData.headers.findIndex(h => h.toLowerCase() === colName.toLowerCase());
+                          if (index === -1) {
+                              throw new Error(`Unknown column '${colName}' in select list.`);
+                          }
+                          newRow.push(row[index]);
+                      });
+                      return newRow;
+                  });
+                  lastResult = { headers: newHeaders, rows: newRows };
+              }
               messages.push(`SELECT on table '${tableName}' successful.`)
             } else {
               throw new Error(`Table '${tableName}' doesn't exist.`)
@@ -478,7 +543,6 @@ export default function Home() {
           }
         }
 
-        // After loop, set the final state
         setTablesSchemas(tempTablesSchemas)
         setTablesData(tempTablesData)
         setResults(lastResult)
