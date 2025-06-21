@@ -15,7 +15,7 @@ import { SidePanel } from "@/components/side-panel"
 
 const initialQuery = `SELECT * FROM users;`
 
-const mockData = {
+const initialMockData: { [key: string]: QueryResult } = {
   users: {
     headers: ["id", "name", "email", "country"],
     rows: [
@@ -34,7 +34,7 @@ const mockData = {
   },
 }
 
-const schemas = {
+const initialSchemas: { [key: string]: QueryResult } = {
   users: {
     headers: ["Field", "Type", "Null", "Key", "Default", "Extra"],
     rows: [
@@ -62,6 +62,8 @@ export default function Home() {
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [history, setHistory] = useState<string[]>([])
   const [savedQueries, setSavedQueries] = useState<SavedQuery[]>([])
+  const [tablesData, setTablesData] = useState<{ [key: string]: QueryResult }>(initialMockData)
+  const [tablesSchemas, setTablesSchemas] = useState<{ [key: string]: QueryResult }>(initialSchemas)
   const { toast } = useToast()
 
   useEffect(() => {
@@ -73,6 +75,13 @@ export default function Home() {
       
       const storedQueries = localStorage.getItem("sql-flow-saved-queries")
       if (storedQueries) setSavedQueries(JSON.parse(storedQueries))
+
+      const storedSchemas = localStorage.getItem("sql-flow-tables-schemas")
+      if (storedSchemas) setTablesSchemas(JSON.parse(storedSchemas))
+      
+      const storedData = localStorage.getItem("sql-flow-tables-data")
+      if (storedData) setTablesData(JSON.parse(storedData))
+
     } catch (e) {
       console.error("Failed to read from localStorage", e)
       toast({ variant: "destructive", title: "Could not load saved data" })
@@ -104,22 +113,59 @@ export default function Home() {
       try {
         const lowerCaseQuery = query.toLowerCase().trim().replace(/;$/, "");
 
-        // Handle DESCRIBE
-        const describeMatch = lowerCaseQuery.match(/^describe\s+([a-zA-Z_]+)$/);
-        if (describeMatch) {
-          const tableName = describeMatch[1] as keyof typeof schemas;
-          if (tableName in schemas) {
-            setResults(schemas[tableName]);
+        const createTableMatch = lowerCaseQuery.match(/^create\s+table\s+([a-zA-Z_][a-zA-Z0-9_]*)\s*\((.+)\)/);
+        const describeMatch = lowerCaseQuery.match(/^describe\s+([a-zA-Z_][a-zA-Z0-9_]*)$/);
+
+        if (createTableMatch) {
+            const tableName = createTableMatch[1];
+            if (tableName in tablesSchemas) {
+                throw new Error(`Table '${tableName}' already exists.`);
+            }
+            const columnsPart = createTableMatch[2];
+            const columns = columnsPart.split(',').map(c => {
+                const parts = c.trim().split(/\s+/);
+                return [parts[0], parts.slice(1).join(' ').toUpperCase()];
+            });
+
+            if (columns.some(c => c.length < 2 || !c[0] || !c[1])) {
+              throw new Error("Invalid column definition in CREATE TABLE statement.");
+            }
+
+            const newSchemaHeaders = ["Field", "Type", "Null", "Key", "Default", "Extra"];
+            const newSchemaRows = columns.map(([name, type]) => [name, type, "YES", "", "NULL", ""]);
+
+            const newTableHeaders = columns.map(([name]) => name);
+
+            const updatedSchemas = { ...tablesSchemas, [tableName]: { headers: newSchemaHeaders, rows: newSchemaRows } };
+            const updatedData = { ...tablesData, [tableName]: { headers: newTableHeaders, rows: [] } };
+            
+            setTablesSchemas(updatedSchemas);
+            setTablesData(updatedData);
+
+            try {
+                localStorage.setItem("sql-flow-tables-schemas", JSON.stringify(updatedSchemas));
+                localStorage.setItem("sql-flow-tables-data", JSON.stringify(updatedData));
+            } catch(e) {
+                console.error("Failed to write to localStorage", e);
+            }
+
+            setResults({
+                headers: ["Status"],
+                rows: [[`Table '${tableName}' created successfully.`]],
+            });
+        } else if (describeMatch) {
+          const tableName = describeMatch[1] as keyof typeof tablesSchemas;
+          if (tableName in tablesSchemas) {
+            setResults(tablesSchemas[tableName]);
           } else {
             throw new Error(`Table '${tableName}' doesn't exist.`);
           }
         } else if (lowerCaseQuery.startsWith("select")) {
-          // Handle SELECT
-          const selectMatch = lowerCaseQuery.match(/from\s+([a-zA-Z_]+)/);
+          const selectMatch = lowerCaseQuery.match(/from\s+([a-zA-Z_][a-zA-Z0-9_]*)/);
           if (selectMatch) {
-            const tableName = selectMatch[1] as keyof typeof mockData;
-            if (tableName in mockData) {
-              setResults(mockData[tableName]);
+            const tableName = selectMatch[1] as keyof typeof tablesData;
+            if (tableName in tablesData) {
+              setResults(tablesData[tableName]);
             } else {
               throw new Error(`Table '${tableName}' doesn't exist.`);
             }
