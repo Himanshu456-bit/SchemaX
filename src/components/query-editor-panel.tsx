@@ -1,50 +1,19 @@
 "use client"
 
 import * as React from "react"
-import { Play, Save, Trash2, Loader2, Wand2 } from "lucide-react"
+import { Play, Trash2, Loader2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
-import {
-  Dialog,
-  DialogContent,
-  DialogDescription,
-  DialogFooter,
-  DialogHeader,
-  DialogTitle,
-  DialogTrigger,
-} from "@/components/ui/dialog"
-import { Input } from "@/components/ui/input"
-import { Label } from "@/components/ui/label"
-import { useToast } from "@/hooks/use-toast"
 
 interface QueryEditorPanelProps {
   query: string
   setQuery: (query: string) => void
   onExecute: () => void
-  onSave: (name: string) => void
   isLoading: boolean
 }
 
-export function QueryEditorPanel({ query, setQuery, onExecute, onSave, isLoading }: QueryEditorPanelProps) {
-  const [saveQueryName, setSaveQueryName] = React.useState("")
-  const [isSaveDialogOpen, setIsSaveDialogOpen] = React.useState(false)
-  const { toast } = useToast()
-
-  const handleSave = () => {
-    if (!saveQueryName.trim()) {
-      toast({ variant: "destructive", title: "Cannot save", description: "Please provide a name for the query." })
-      return
-    }
-    if (!query.trim()) {
-        toast({ variant: "destructive", title: "Cannot save", description: "Cannot save an empty query." })
-        return
-    }
-    onSave(saveQueryName)
-    setSaveQueryName("")
-    setIsSaveDialogOpen(false)
-  }
-
+export function QueryEditorPanel({ query, setQuery, onExecute, isLoading }: QueryEditorPanelProps) {
   return (
     <div className="flex h-full flex-col">
       <div className="p-2 flex items-center justify-between border-b bg-muted/50">
@@ -58,36 +27,6 @@ export function QueryEditorPanel({ query, setQuery, onExecute, onSave, isLoading
             {isLoading ? <Loader2 className="animate-spin" /> : <Play />}
             Execute
           </Button>
-          <Dialog open={isSaveDialogOpen} onOpenChange={setIsSaveDialogOpen}>
-            <DialogTrigger asChild>
-              <Button variant="outline" size="sm">
-                <Save /> Save
-              </Button>
-            </DialogTrigger>
-            <DialogContent>
-              <DialogHeader>
-                <DialogTitle>Save Query</DialogTitle>
-                <DialogDescription>
-                  Enter a name to save your current query for later use.
-                </DialogDescription>
-              </DialogHeader>
-              <div className="grid gap-4 py-4">
-                <div className="grid grid-cols-4 items-center gap-4">
-                  <Label htmlFor="name" className="text-right">Name</Label>
-                  <Input
-                    id="name"
-                    value={saveQueryName}
-                    onChange={(e) => setSaveQueryName(e.target.value)}
-                    className="col-span-3"
-                    autoComplete="off"
-                  />
-                </div>
-              </div>
-              <DialogFooter>
-                <Button type="submit" onClick={handleSave}>Save</Button>
-              </DialogFooter>
-            </DialogContent>
-          </Dialog>
         </div>
       </div>
       <div className="flex-1 p-2 flex flex-col">

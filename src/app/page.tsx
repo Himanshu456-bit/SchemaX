@@ -8,7 +8,7 @@ import {
   ResizablePanelGroup,
 } from "@/components/ui/resizable"
 import { Header } from "@/components/header"
-import type { QueryResult, SavedQuery } from "@/app/types"
+import type { QueryResult } from "@/app/types"
 import { QueryEditorPanel } from "@/components/query-editor-panel"
 import { ResultsPanel } from "@/components/results-panel"
 import { SidePanel } from "@/components/side-panel"
@@ -29,7 +29,6 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [history, setHistory] = useState<string[]>([])
-  const [savedQueries, setSavedQueries] = useState<SavedQuery[]>([])
   const [tablesData, setTablesData] = useState<{ [key: string]: QueryResult }>(initialMockData)
   const [tablesSchemas, setTablesSchemas] = useState<{ [key: string]: QueryResult }>(initialSchemas)
   const { toast } = useToast()
@@ -39,9 +38,6 @@ export default function Home() {
     try {
       const storedHistory = localStorage.getItem("schemax-history")
       if (storedHistory) setHistory(JSON.parse(storedHistory))
-      
-      const storedQueries = localStorage.getItem("schemax-saved-queries")
-      if (storedQueries) setSavedQueries(JSON.parse(storedQueries))
 
       const storedSchemas = localStorage.getItem("schemax-tables-schemas")
       if (storedSchemas) setTablesSchemas(JSON.parse(storedSchemas))
@@ -541,29 +537,6 @@ export default function Home() {
       }
     }, 1000)
   }
-
-  const handleSaveQuery = (name: string) => {
-    const newSavedQuery = { name, query }
-    const updatedSavedQueries = [newSavedQuery, ...savedQueries.filter(q => q.name !== name)]
-    setSavedQueries(updatedSavedQueries)
-    try {
-      localStorage.setItem("schemax-saved-queries", JSON.stringify(updatedSavedQueries))
-    } catch (e) {
-      console.error("Failed to write to localStorage", e)
-    }
-    toast({ title: "Query Saved!", description: `Query "${name}" has been saved.` })
-  }
-
-  const handleDeleteSavedQuery = (name:string) => {
-    const updatedQueries = savedQueries.filter((q) => q.name !== name)
-    setSavedQueries(updatedQueries)
-    try {
-      localStorage.setItem("schemax-saved-queries", JSON.stringify(updatedQueries))
-    } catch (e) {
-      console.error("Failed to write to localStorage", e)
-    }
-    toast({ title: "Query Deleted", description: `Query "${name}" has been deleted.` })
-  }
   
   const handleClearHistory = () => {
     setHistory([])
@@ -579,7 +552,6 @@ export default function Home() {
     query,
     setQuery,
     onExecute: handleExecuteQuery,
-    onSave: handleSaveQuery,
     isLoading,
   }
 
@@ -591,9 +563,7 @@ export default function Home() {
 
   const commonSidePanelProps = {
     history,
-    savedQueries,
     onSelectQuery: setQuery,
-    onDeleteSavedQuery: handleDeleteSavedQuery,
     onClearHistory: handleClearHistory,
   }
 
