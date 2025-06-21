@@ -49,7 +49,7 @@ export function QueryEditorPanel({ query, setQuery, onExecute, onSave, isLoading
     <div className="flex h-full flex-col">
       <div className="p-2 flex items-center justify-end border-b bg-muted/50">
         <div className="flex items-center gap-2">
-          <Button onClick={onExecute} disabled={isLoading} size="sm" className="bg-accent hover:bg-accent/90 text-accent-foreground">
+          <Button onClick={onExecute} disabled={isLoading} variant="outline" size="sm">
             {isLoading ? <Loader2 className="animate-spin" /> : <Play />}
             Execute
           </Button>
