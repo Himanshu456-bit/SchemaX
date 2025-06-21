@@ -49,9 +49,9 @@ export function QueryEditorPanel({ query, setQuery, onExecute, onSave, isLoading
     <div className="flex h-full flex-col">
       <div className="p-2 flex items-center justify-between border-b bg-muted/50">
         <div className="flex items-center gap-1.5 px-2">
-          <div className="h-3 w-3 rounded-full bg-red-500"></div>
-          <div className="h-3 w-3 rounded-full bg-yellow-500"></div>
-          <div className="h-3 w-3 rounded-full bg-green-500"></div>
+          <div className="h-3 w-3 rounded-full bg-red-500 transition-transform duration-200 ease-in-out hover:scale-125 hover:-translate-y-0.5"></div>
+          <div className="h-3 w-3 rounded-full bg-yellow-500 transition-transform duration-200 ease-in-out hover:scale-125 hover:-translate-y-0.5"></div>
+          <div className="h-3 w-3 rounded-full bg-green-500 transition-transform duration-200 ease-in-out hover:scale-125 hover:-translate-y-0.5"></div>
         </div>
         <div className="flex items-center gap-2">
           <Button onClick={onExecute} disabled={isLoading} variant="outline" size="sm">
