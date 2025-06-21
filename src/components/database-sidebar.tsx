@@ -39,9 +39,9 @@ export function DatabaseSidebar({ tableNames }: DatabaseSidebarProps) {
                       <span>Tables ({tableNames.length})</span>
                     </div>
                   </AccordionTrigger>
-                  <AccordionContent className="pl-6 space-y-1.5 pt-2">
+                  <AccordionContent className="pl-6 space-y-1 pt-2">
                     {tableNames.map((table) => (
-                      <div key={table} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground cursor-pointer">
+                      <div key={table} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground cursor-pointer p-1.5 rounded-md hover:bg-muted/80">
                         <Table className="h-4 w-4" />
                         <span>{table}</span>
                       </div>
