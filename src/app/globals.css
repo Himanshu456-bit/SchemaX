@@ -32,30 +32,30 @@
   }
  
   .dark {
-    --background: 224 71.4% 4.1%;
-    --foreground: 210 20% 98%;
-    --card: 224 71.4% 4.1%;
-    --card-foreground: 210 20% 98%;
-    --popover: 224 71.4% 4.1%;
-    --popover-foreground: 210 20% 98%;
-    --primary: 217 91% 60%;
-    --primary-foreground: 0 0% 98%;
-    --secondary: 215 27.9% 16.9%;
-    --secondary-foreground: 210 20% 98%;
-    --muted: 215 27.9% 16.9%;
-    --muted-foreground: 217.9 10.6% 64.9%;
-    --accent: 152 71% 45%;
-    --accent-foreground: 0 0% 98%;
-    --destructive: 0 62.8% 30.6%;
-    --destructive-foreground: 0 0% 98%;
-    --border: 215 27.9% 16.9%;
-    --input: 215 27.9% 16.9%;
-    --ring: 217 91% 60%;
-    --chart-1: 220 70% 50%;
-    --chart-2: 160 60% 45%;
-    --chart-3: 30 80% 55%;
-    --chart-4: 280 65% 60%;
-    --chart-5: 340 75% 55%;
+    --background: 220 20% 7%;
+    --foreground: 180 100% 95%;
+    --card: 220 20% 10%;
+    --card-foreground: 180 100% 95%;
+    --popover: 220 20% 7%;
+    --popover-foreground: 180 100% 95%;
+    --primary: 180 90% 50%;
+    --primary-foreground: 220 20% 7%;
+    --secondary: 210 20% 15%;
+    --secondary-foreground: 180 100% 95%;
+    --muted: 210 20% 15%;
+    --muted-foreground: 180 70% 70%;
+    --accent: 30 100% 50%;
+    --accent-foreground: 220 20% 7%;
+    --destructive: 0 90% 60%;
+    --destructive-foreground: 220 20% 7%;
+    --border: 180 50% 30%;
+    --input: 180 50% 20%;
+    --ring: 180 90% 50%;
+    --chart-1: 180 70% 50%;
+    --chart-2: 190 80% 60%;
+    --chart-3: 200 90% 70%;
+    --chart-4: 30 100% 50%;
+    --chart-5: 0 90% 60%;
   }
 }
 
@@ -65,6 +65,9 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+  .dark h1, .dark h2, .dark .font-headline {
+    text-shadow: 0 0 7px hsl(var(--primary) / 0.7), 0 0 10px hsl(var(--primary) / 0.5);
   }
 }
 
@@ -76,14 +79,15 @@
   .query-editor-wrapper::before {
     content: "";
     pointer-events: none; /* Make it non-interactive */
-    @apply absolute inset-[-3px] z-0 rounded-[calc(var(--radius)+3px)];
-    @apply bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500;
+    @apply absolute inset-[-2px] z-0 rounded-[calc(var(--radius)+2px)];
+    background: hsl(var(--primary));
+    box-shadow: 0 0 10px hsl(var(--primary)), 0 0 20px hsl(var(--primary) / 0.5);
     opacity: 0;
     transition: opacity 300ms ease-in-out;
   }
   /* Show the border on focus-within */
   .query-editor-wrapper:focus-within::before {
-    opacity: 1;
+    opacity: 0.7;
   }
   /* Ensure the textarea is on top */
   .query-editor-wrapper > textarea {
