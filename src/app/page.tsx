@@ -130,7 +130,8 @@ export default function Home() {
         // More robust regexes for parsing
         const createTableMatch = lowerCaseQuery.match(/^create\s+table\s+(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)\s*\(([\s\S]+)\)/)
         const describeMatch = lowerCaseQuery.match(/^describe\s+(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)$/)
-        const selectMatch = lowerCaseQuery.match(/from\s+(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)/)
+        const insertMatch = cleanedQuery.match(/^insert\s+into\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s*(?:\(([^)]+)\))?\s*values\s*\(([^)]+)\)/i)
+        const selectMatch = lowerCaseQuery.match(/^select\s+.*from\s+(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)/)
         
         if (createTableMatch) {
           const tableName = createTableMatch[1]
@@ -143,7 +144,7 @@ export default function Home() {
             .map((c) => {
               const parts = c.trim().split(/\s+/)
               if (!parts[0]) return null
-              return [parts[0], parts.slice(1).join(" ").toUpperCase()]
+              return [parts[0].replace(/["`]/g, ''), parts.slice(1).join(" ").toUpperCase()]
             })
             .filter((c): c is [string, string] => c !== null)
 
@@ -172,6 +173,66 @@ export default function Home() {
             headers: ["Status"],
             rows: [[`Table '${tableName}' created successfully.`]],
           })
+        } else if (insertMatch) {
+            const tableName = insertMatch[1]
+            const tableData = tablesData[tableName]
+            if (!tableData) {
+              throw new Error(`Table '${tableName}' doesn't exist.`)
+            }
+    
+            const columnListStr = insertMatch[2]
+            const valuesStr = insertMatch[3]
+    
+            const values = valuesStr.split(',').map(v => {
+              const trimmed = v.trim()
+              if ((trimmed.startsWith("'") && trimmed.endsWith("'")) || (trimmed.startsWith('"') && trimmed.endsWith('"'))) {
+                return trimmed.slice(1, -1)
+              }
+              const num = Number(trimmed)
+              return isNaN(num) || trimmed === '' ? trimmed : num
+            })
+    
+            const headers = tableData.headers
+            let finalRow: (string|number)[] = new Array(headers.length).fill("NULL");
+    
+            if (columnListStr) {
+              const columns = columnListStr.split(',').map(c => c.trim().replace(/["`]/g, ''))
+              if (columns.length !== values.length) {
+                throw new Error(`Column count (${columns.length}) does not match value count (${values.length}).`)
+              }
+              columns.forEach((colName, index) => {
+                const headerIndex = headers.findIndex(h => h.toLowerCase() === colName.toLowerCase())
+                if (headerIndex === -1) {
+                  throw new Error(`Unknown column '${colName}' in '${tableName}'.`)
+                }
+                finalRow[headerIndex] = values[index]
+              })
+            } else {
+              if (values.length !== headers.length) {
+                throw new Error(`Column count (${headers.length}) does not match value count (${values.length}).`)
+              }
+              finalRow = values
+            }
+    
+            const updatedData = {
+              ...tablesData,
+              [tableName]: {
+                ...tableData,
+                rows: [...tableData.rows, finalRow]
+              }
+            }
+            
+            setTablesData(updatedData)
+            try {
+              localStorage.setItem("sql-flow-tables-data", JSON.stringify(updatedData))
+            } catch (e) {
+              console.error("Failed to write to localStorage", e)
+            }
+    
+            setResults({
+              headers: ["Status"],
+              rows: [[`1 row(s) affected.`]],
+            })
         } else if (describeMatch) {
           const tableName = describeMatch[1]
           if (tableName in tablesSchemas) {
