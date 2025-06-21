@@ -402,20 +402,28 @@ export default function Home() {
               const valuesGroups: string[] = []
               let parenBalance = 0
               let groupStart = -1
+              let inString = false;
 
               for (let i = 0; i < valuesGroupsStr.length; i++) {
                 const char = valuesGroupsStr[i]
-                if (char === '(') {
-                  if (parenBalance === 0) {
-                    groupStart = i
-                  }
-                  parenBalance++
-                } else if (char === ')') {
-                  parenBalance--
-                  if (parenBalance === 0 && groupStart !== -1) {
-                    valuesGroups.push(valuesGroupsStr.substring(groupStart, i + 1))
-                    groupStart = -1
-                  }
+
+                if (char === "'") {
+                    inString = !inString;
+                }
+
+                if (!inString) {
+                    if (char === '(') {
+                      if (parenBalance === 0) {
+                        groupStart = i
+                      }
+                      parenBalance++
+                    } else if (char === ')') {
+                      parenBalance--
+                      if (parenBalance === 0 && groupStart !== -1) {
+                        valuesGroups.push(valuesGroupsStr.substring(groupStart, i + 1))
+                        groupStart = -1
+                      }
+                    }
                 }
               }
 
