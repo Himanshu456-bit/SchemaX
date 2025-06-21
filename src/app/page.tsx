@@ -148,8 +148,66 @@ export default function Home() {
           const insertMatch = cleanedQuery.match(/^insert\s+into\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s*(?:\(([^)]+)\))?\s*values\s*(.*)/i)
           const selectMatch = lowerCaseQuery.match(/^select\s+.*from\s+(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)/)
           const updateMatch = cleanedQuery.match(/^update\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s+set\s+([\s\S]+?)(?:\s+where\s+([\s\S]+))?$/i);
+          const dropTableMatch = lowerCaseQuery.match(/^drop\s+table\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?$/);
+          const deleteMatch = cleanedQuery.match(/^delete\s+from\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?(?:\s+where\s+([\s\S]+))?$/i);
           
-          if (updateMatch) {
+          if (deleteMatch) {
+            const tableName = deleteMatch[1];
+            const tableData = tempTablesData[tableName];
+            if (!tableData) {
+              throw new Error(`Table '${tableName}' doesn't exist.`);
+            }
+          
+            const whereClause = deleteMatch[2];
+            let affectedRows = 0;
+          
+            if (!whereClause) {
+              affectedRows = tableData.rows.length;
+              tableData.rows = [];
+            } else {
+              const initialRowCount = tableData.rows.length;
+              const whereParts = whereClause.split('=').map(p => p.trim());
+              if (whereParts.length !== 2) {
+                throw new Error("Unsupported WHERE clause. Only 'column = value' is supported.");
+              }
+              const whereCol = whereParts[0].replace(/["`]/g, '');
+              let whereVal: string | number = whereParts[1];
+              if ((whereVal.startsWith("'") && whereVal.endsWith("'")) || (whereVal.startsWith('"') && whereVal.endsWith('"'))) {
+                whereVal = whereVal.slice(1, -1);
+              } else {
+                const num = Number(whereVal);
+                whereVal = isNaN(num) || whereVal === '' ? whereVal : num;
+              }
+          
+              const whereColIndex = tableData.headers.findIndex(h => h.toLowerCase() === whereCol.toLowerCase());
+              if (whereColIndex === -1) {
+                throw new Error(`Unknown column '${whereCol}' in WHERE clause.`);
+              }
+              
+              tableData.rows = tableData.rows.filter(row => {
+                return row[whereColIndex] != whereVal;
+              });
+          
+              affectedRows = initialRowCount - tableData.rows.length;
+            }
+            
+            const message = `${affectedRows} row(s) affected.`;
+            messages.push(message);
+            lastResult = { headers: ["Status"], rows: [[message]] };
+
+          } else if (dropTableMatch) {
+            const tableName = dropTableMatch[1];
+            if (!(tableName in tempTablesSchemas)) {
+              throw new Error(`Table '${tableName}' doesn't exist.`);
+            }
+            delete tempTablesSchemas[tableName];
+            delete tempTablesData[tableName];
+            
+            const message = `Table '${tableName}' dropped successfully.`;
+            messages.push(message);
+            lastResult = { headers: ["Status"], rows: [[message]] };
+
+          } else if (updateMatch) {
             const tableName = updateMatch[1];
             const tableData = tempTablesData[tableName];
             if (!tableData) {
@@ -203,7 +261,6 @@ export default function Home() {
                 if (whereColIndex === -1) {
                   throw new Error(`Unknown column '${whereCol}' in WHERE clause.`);
                 }
-                // Use == for type coercion since data can be string or number
                 if (tableData.rows[i][whereColIndex] == whereVal) {
                   rowMatches = true;
                 }
