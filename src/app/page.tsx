@@ -13,6 +13,9 @@ import { QueryEditorPanel } from "@/components/query-editor-panel"
 import { ResultsPanel } from "@/components/results-panel"
 import { SidePanel } from "@/components/side-panel"
 import { DatabaseSidebar } from "@/components/database-sidebar"
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
+import { Database, History, Table, Terminal } from "lucide-react"
+
 
 const initialQuery = ""
 
@@ -564,11 +567,34 @@ export default function Home() {
     toast({ title: "History Cleared" })
   }
 
+  const commonQueryEditorProps = {
+    query,
+    setQuery,
+    onExecute: handleExecuteQuery,
+    onSave: handleSaveQuery,
+    isLoading,
+  }
+
+  const commonResultsPanelProps = {
+    results,
+    error,
+    isLoading,
+  }
+
+  const commonSidePanelProps = {
+    history,
+    savedQueries,
+    onSelectQuery: setQuery,
+    onDeleteSavedQuery: handleDeleteSavedQuery,
+    onClearHistory: handleClearHistory,
+  }
+
   return (
     <div className="flex h-screen w-full flex-col">
       <Header />
       <main className="flex-1 overflow-hidden">
-        <ResizablePanelGroup direction="horizontal" className="h-full">
+        {/* Desktop Layout */}
+        <ResizablePanelGroup direction="horizontal" className="h-full hidden md:flex">
           <ResizablePanel defaultSize={15} minSize={10}>
             <DatabaseSidebar tableNames={Object.keys(tablesSchemas).sort()} />
           </ResizablePanel>
@@ -576,39 +602,57 @@ export default function Home() {
           <ResizablePanel defaultSize={85}>
             <ResizablePanelGroup direction="horizontal" className="h-full">
               <ResizablePanel defaultSize={50} minSize={25}>
-                <QueryEditorPanel
-                  query={query}
-                  setQuery={setQuery}
-                  onExecute={handleExecuteQuery}
-                  onSave={handleSaveQuery}
-                  isLoading={isLoading}
-                />
+                <QueryEditorPanel {...commonQueryEditorProps} />
               </ResizablePanel>
               <ResizableHandle withHandle />
               <ResizablePanel defaultSize={50} minSize={25}>
                 <ResizablePanelGroup direction="vertical">
                   <ResizablePanel defaultSize={60} minSize={20}>
-                    <ResultsPanel
-                      results={results}
-                      error={error}
-                      isLoading={isLoading}
-                    />
+                    <ResultsPanel {...commonResultsPanelProps} />
                   </ResizablePanel>
                   <ResizableHandle withHandle />
                   <ResizablePanel defaultSize={40} minSize={20}>
-                    <SidePanel
-                      history={history}
-                      savedQueries={savedQueries}
-                      onSelectQuery={setQuery}
-                      onDeleteSavedQuery={handleDeleteSavedQuery}
-                      onClearHistory={handleClearHistory}
-                    />
+                    <SidePanel {...commonSidePanelProps} />
                   </ResizablePanel>
                 </ResizablePanelGroup>
               </ResizablePanel>
             </ResizablePanelGroup>
           </ResizablePanel>
         </ResizablePanelGroup>
+        
+        {/* Mobile Layout */}
+        <div className="flex h-full flex-col md:hidden">
+            <Tabs defaultValue="editor" className="flex h-full flex-col">
+                <div className="flex-1 overflow-y-auto">
+                    <TabsContent value="explorer" className="m-0 h-full">
+                        <DatabaseSidebar tableNames={Object.keys(tablesSchemas).sort()} />
+                    </TabsContent>
+                    <TabsContent value="editor" className="m-0 h-full">
+                        <QueryEditorPanel {...commonQueryEditorProps} />
+                    </TabsContent>
+                    <TabsContent value="results" className="m-0 h-full">
+                         <ResultsPanel {...commonResultsPanelProps} />
+                    </TabsContent>
+                    <TabsContent value="side" className="m-0 h-full">
+                        <SidePanel {...commonSidePanelProps} />
+                    </TabsContent>
+                </div>
+                <TabsList className="grid h-16 w-full grid-cols-4 rounded-none border-t">
+                    <TabsTrigger value="explorer" className="h-full flex-col gap-1 rounded-none text-xs">
+                        <Database /> Explorer
+                    </TabsTrigger>
+                    <TabsTrigger value="editor" className="h-full flex-col gap-1 rounded-none text-xs">
+                        <Terminal /> Editor
+                    </TabsTrigger>
+                    <TabsTrigger value="results" className="h-full flex-col gap-1 rounded-none text-xs">
+                        <Table /> Results
+                    </TabsTrigger>
+                    <TabsTrigger value="side" className="h-full flex-col gap-1 rounded-none text-xs">
+                        <History /> Panels
+                    </TabsTrigger>
+                </TabsList>
+            </Tabs>
+        </div>
       </main>
     </div>
   )

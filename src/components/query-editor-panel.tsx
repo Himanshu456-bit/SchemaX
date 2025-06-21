@@ -51,17 +51,13 @@ export function QueryEditorPanel({ query, setQuery, onExecute, onSave, isLoading
         <h2 className="text-lg font-semibold px-2 font-headline">Query Editor</h2>
         <div className="flex items-center gap-2">
           <Button onClick={onExecute} disabled={isLoading} size="sm" className="bg-accent hover:bg-accent/90 text-accent-foreground">
-            {isLoading ? (
-              <Loader2 className="mr-2 h-4 w-4 animate-spin" />
-            ) : (
-              <Play className="mr-2 h-4 w-4" />
-            )}
+            {isLoading ? <Loader2 className="animate-spin" /> : <Play />}
             Execute
           </Button>
           <Dialog open={isSaveDialogOpen} onOpenChange={setIsSaveDialogOpen}>
             <DialogTrigger asChild>
               <Button variant="outline" size="sm">
-                <Save className="mr-2 h-4 w-4" /> Save
+                <Save /> Save
               </Button>
             </DialogTrigger>
             <DialogContent>
@@ -89,7 +85,7 @@ export function QueryEditorPanel({ query, setQuery, onExecute, onSave, isLoading
             </DialogContent>
           </Dialog>
           <Button variant="ghost" size="sm" onClick={() => setQuery("")}>
-            <Trash2 className="mr-2 h-4 w-4" /> Clear
+            <Trash2 /> Clear
           </Button>
         </div>
       </div>

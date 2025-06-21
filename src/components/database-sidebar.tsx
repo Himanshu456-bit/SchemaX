@@ -14,7 +14,7 @@ interface DatabaseSidebarProps {
 
 export function DatabaseSidebar({ tableNames }: DatabaseSidebarProps) {
   return (
-    <div className="flex h-full flex-col border-r">
+    <div className="flex h-full flex-col md:border-r">
       <div className="p-2 flex items-center justify-between border-b">
         <h2 className="text-lg font-semibold px-2 font-headline flex items-center gap-2">
           <Database className="h-5 w-5 text-primary" />

@@ -21,8 +21,8 @@ export function SidePanel({ history, savedQueries, onSelectQuery, onDeleteSavedQ
       <Tabs defaultValue="history" className="h-full flex flex-col">
         <div className="p-2 border-b">
           <TabsList className="grid w-full grid-cols-2">
-            <TabsTrigger value="history"><History className="mr-2 h-4 w-4" /> History</TabsTrigger>
-            <TabsTrigger value="saved"><Save className="mr-2 h-4 w-4" /> Saved</TabsTrigger>
+            <TabsTrigger value="history"><History /> History</TabsTrigger>
+            <TabsTrigger value="saved"><Save /> Saved</TabsTrigger>
           </TabsList>
         </div>
         <ScrollArea className="flex-1 overflow-y-auto">
@@ -31,7 +31,7 @@ export function SidePanel({ history, savedQueries, onSelectQuery, onDeleteSavedQ
               <CardHeader className="flex flex-row items-center justify-between p-4">
                 <CardTitle className="text-base font-headline">Query History</CardTitle>
                 <Button variant="ghost" size="sm" onClick={onClearHistory} disabled={history.length === 0}>
-                  <Trash2 className="mr-2 h-4 w-4" /> Clear
+                  <Trash2 /> Clear
                 </Button>
               </CardHeader>
               <CardContent className="p-0">
