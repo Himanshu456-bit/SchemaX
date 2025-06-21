@@ -1,0 +1,61 @@
+"use client"
+
+import { Database, Folder, Table } from "lucide-react"
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion"
+
+interface DatabaseSidebarProps {
+  tableNames: string[]
+}
+
+export function DatabaseSidebar({ tableNames }: DatabaseSidebarProps) {
+  return (
+    <div className="flex h-full flex-col border-r">
+      <div className="p-2 flex items-center justify-between border-b">
+        <h2 className="text-lg font-semibold px-2 font-headline flex items-center gap-2">
+          <Database className="h-5 w-5 text-primary" />
+          <span>Explorer</span>
+        </h2>
+      </div>
+      <div className="flex-1 p-2">
+        <Accordion type="multiple" defaultValue={["db"]} className="w-full">
+          <AccordionItem value="db" className="border-b-0">
+            <AccordionTrigger className="font-semibold text-base py-2 hover:no-underline">
+              <div className="flex items-center gap-2">
+                <Database className="h-4 w-4" />
+                <span>sql_flow_db</span>
+              </div>
+            </AccordionTrigger>
+            <AccordionContent className="pl-4 pt-1">
+              <Accordion type="single" collapsible defaultValue="tables" className="w-full">
+                <AccordionItem value="tables" className="border-b-0">
+                  <AccordionTrigger className="py-2 hover:no-underline font-normal">
+                    <div className="flex items-center gap-2">
+                      <Folder className="h-4 w-4" />
+                      <span>Tables ({tableNames.length})</span>
+                    </div>
+                  </AccordionTrigger>
+                  <AccordionContent className="pl-6 space-y-1.5 pt-2">
+                    {tableNames.map((table) => (
+                      <div key={table} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground cursor-pointer">
+                        <Table className="h-4 w-4" />
+                        <span>{table}</span>
+                      </div>
+                    ))}
+                    {tableNames.length === 0 && (
+                      <p className="text-sm text-muted-foreground ml-1">No tables.</p>
+                    )}
+                  </AccordionContent>
+                </AccordionItem>
+              </Accordion>
+            </AccordionContent>
+          </AccordionItem>
+        </Accordion>
+      </div>
+    </div>
+  )
+}

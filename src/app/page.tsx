@@ -12,6 +12,7 @@ import type { QueryResult, SavedQuery } from "@/app/types"
 import { QueryEditorPanel } from "@/components/query-editor-panel"
 import { ResultsPanel } from "@/components/results-panel"
 import { SidePanel } from "@/components/side-panel"
+import { DatabaseSidebar } from "@/components/database-sidebar"
 
 const initialQuery = `SELECT * FROM users;`
 
@@ -522,34 +523,42 @@ export default function Home() {
       <Header />
       <main className="flex-1 overflow-hidden">
         <ResizablePanelGroup direction="horizontal" className="h-full">
-          <ResizablePanel defaultSize={50} minSize={25}>
-            <QueryEditorPanel
-              query={query}
-              setQuery={setQuery}
-              onExecute={handleExecuteQuery}
-              onSave={handleSaveQuery}
-              isLoading={isLoading}
-            />
+          <ResizablePanel defaultSize={15} minSize={10}>
+            <DatabaseSidebar tableNames={Object.keys(tablesSchemas).sort()} />
           </ResizablePanel>
           <ResizableHandle withHandle />
-          <ResizablePanel defaultSize={50} minSize={25}>
-            <ResizablePanelGroup direction="vertical">
-              <ResizablePanel defaultSize={60} minSize={20}>
-                <ResultsPanel
-                  results={results}
-                  error={error}
+          <ResizablePanel defaultSize={85}>
+            <ResizablePanelGroup direction="horizontal" className="h-full">
+              <ResizablePanel defaultSize={50} minSize={25}>
+                <QueryEditorPanel
+                  query={query}
+                  setQuery={setQuery}
+                  onExecute={handleExecuteQuery}
+                  onSave={handleSaveQuery}
                   isLoading={isLoading}
                 />
               </ResizablePanel>
               <ResizableHandle withHandle />
-              <ResizablePanel defaultSize={40} minSize={20}>
-                <SidePanel
-                  history={history}
-                  savedQueries={savedQueries}
-                  onSelectQuery={setQuery}
-                  onDeleteSavedQuery={handleDeleteSavedQuery}
-                  onClearHistory={handleClearHistory}
-                />
+              <ResizablePanel defaultSize={50} minSize={25}>
+                <ResizablePanelGroup direction="vertical">
+                  <ResizablePanel defaultSize={60} minSize={20}>
+                    <ResultsPanel
+                      results={results}
+                      error={error}
+                      isLoading={isLoading}
+                    />
+                  </ResizablePanel>
+                  <ResizableHandle withHandle />
+                  <ResizablePanel defaultSize={40} minSize={20}>
+                    <SidePanel
+                      history={history}
+                      savedQueries={savedQueries}
+                      onSelectQuery={setQuery}
+                      onDeleteSavedQuery={handleDeleteSavedQuery}
+                      onClearHistory={handleClearHistory}
+                    />
+                  </ResizablePanel>
+                </ResizablePanelGroup>
               </ResizablePanel>
             </ResizablePanelGroup>
           </ResizablePanel>
