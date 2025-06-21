@@ -110,151 +110,168 @@ export default function Home() {
     updateHistory(query)
 
     setTimeout(() => {
-      try {
-        const cleanedQuery = query
-          .replace(/--.*$/gm, "") // remove single-line comments
-          .replace(/\/\*[\s\S]*?\*\//g, "") // remove multi-line comments
-          .trim()
+      // Create temporary states to update within the loop
+      let tempTablesData = JSON.parse(JSON.stringify(tablesData)) // deep copy
+      let tempTablesSchemas = JSON.parse(JSON.stringify(tablesSchemas)) // deep copy
+      let lastResult: QueryResult | null = null
+      let messages: string[] = []
 
-        if (!cleanedQuery) {
-          setResults({
+      try {
+        // Split query into individual statements
+        const queries = query
+          .split(';')
+          .map(q => q.trim())
+          .filter(q => q.length > 0)
+
+        if (queries.length === 0) {
+           setResults({
             headers: ["Status"],
-            rows: [["Query executed successfully (comments ignored)."]],
+            rows: [["Query executed successfully (no commands found)."]],
           })
           setIsLoading(false)
           return
         }
 
-        const lowerCaseQuery = cleanedQuery.toLowerCase().replace(/;$/, "")
+        for (const singleQuery of queries) {
+          const cleanedQuery = singleQuery
+            .replace(/--.*$/gm, "") // remove single-line comments
+            .replace(/\/\*[\s\S]*?\*\//g, "") // remove multi-line comments
+            .trim()
 
-        // More robust regexes for parsing
-        const createTableMatch = lowerCaseQuery.match(/^create\s+table\s+(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)\s*\(([\s\S]+)\)/)
-        const describeMatch = lowerCaseQuery.match(/^describe\s+(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)$/)
-        const insertMatch = cleanedQuery.match(/^insert\s+into\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s*(?:\(([^)]+)\))?\s*values\s*\(([^)]+)\)/i)
-        const selectMatch = lowerCaseQuery.match(/^select\s+.*from\s+(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)/)
-        
-        if (createTableMatch) {
-          const tableName = createTableMatch[1]
-          if (tableName in tablesSchemas) {
-            throw new Error(`Table '${tableName}' already exists.`)
-          }
-          const columnsPart = createTableMatch[2]
-          const columns = columnsPart
-            .split(",")
-            .map((c) => {
-              const parts = c.trim().split(/\s+/)
-              if (!parts[0]) return null
-              return [parts[0].replace(/["`]/g, ''), parts.slice(1).join(" ").toUpperCase()]
-            })
-            .filter((c): c is [string, string] => c !== null)
+          if (!cleanedQuery) continue
 
-          if (columns.length === 0 || columns.some(c => c.length < 2 || !c[0] || !c[1])) {
-            throw new Error("Invalid column definition in CREATE TABLE statement.")
-          }
+          const lowerCaseQuery = cleanedQuery.toLowerCase()
 
-          const newSchemaHeaders = ["Field", "Type", "Null", "Key", "Default", "Extra"]
-          const newSchemaRows = columns.map(([name, type]) => [name, type, "YES", "", "NULL", ""])
-          const newTableHeaders = columns.map(([name]) => name)
+          // More robust regexes for parsing
+          const createTableMatch = lowerCaseQuery.match(/^create\s+table\s+(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)\s*\(([\s\S]+)\)/)
+          const describeMatch = lowerCaseQuery.match(/^describe\s+(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)$/)
+          const insertMatch = cleanedQuery.match(/^insert\s+into\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s*(?:\(([^)]+)\))?\s*values\s*(.*)/i)
+          const selectMatch = lowerCaseQuery.match(/^select\s+.*from\s+(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)/)
           
-          const updatedSchemas = { ...tablesSchemas, [tableName]: { headers: newSchemaHeaders, rows: newSchemaRows } }
-          const updatedData = { ...tablesData, [tableName]: { headers: newTableHeaders, rows: [] } }
+          if (createTableMatch) {
+            const tableName = createTableMatch[1]
+            if (tableName in tempTablesSchemas) {
+              throw new Error(`Table '${tableName}' already exists.`)
+            }
+            const columnsPart = createTableMatch[2]
+            const columns = columnsPart
+              .split(",")
+              .map((c) => {
+                const parts = c.trim().split(/\s+/)
+                if (!parts[0]) return null
+                return [parts[0].replace(/["`]/g, ''), parts.slice(1).join(" ").toUpperCase()]
+              })
+              .filter((c): c is [string, string] => c !== null)
 
-          setTablesSchemas(updatedSchemas)
-          setTablesData(updatedData)
+            if (columns.length === 0 || columns.some(c => c.length < 2 || !c[0] || !c[1])) {
+              throw new Error("Invalid column definition in CREATE TABLE statement.")
+            }
 
-          try {
-            localStorage.setItem("sql-flow-tables-schemas", JSON.stringify(updatedSchemas))
-            localStorage.setItem("sql-flow-tables-data", JSON.stringify(updatedData))
-          } catch (e) {
-            console.error("Failed to write to localStorage", e)
-          }
+            const newSchemaHeaders = ["Field", "Type", "Null", "Key", "Default", "Extra"]
+            const newSchemaRows = columns.map(([name, type]) => [name, type, "YES", "", "NULL", ""])
+            const newTableHeaders = columns.map(([name]) => name)
+            
+            tempTablesSchemas[tableName] = { headers: newSchemaHeaders, rows: newSchemaRows }
+            tempTablesData[tableName] = { headers: newTableHeaders, rows: [] }
 
-          setResults({
-            headers: ["Status"],
-            rows: [[`Table '${tableName}' created successfully.`]],
-          })
-        } else if (insertMatch) {
-            const tableName = insertMatch[1]
-            const tableData = tablesData[tableName]
-            if (!tableData) {
+            const message = `Table '${tableName}' created successfully.`
+            messages.push(message)
+            lastResult = { headers: ["Status"], rows: [[message]] }
+          } else if (insertMatch) {
+              const tableName = insertMatch[1]
+              const tableData = tempTablesData[tableName]
+              if (!tableData) {
+                throw new Error(`Table '${tableName}' doesn't exist.`)
+              }
+      
+              const columnListStr = insertMatch[2]
+              const valuesGroupsStr = insertMatch[3]
+
+              const valuesGroups = valuesGroupsStr.match(/\(([^)]+)\)/g)
+              if (!valuesGroups) {
+                  throw new Error("Invalid VALUES clause in INSERT statement.");
+              }
+      
+              let rowsAdded = 0
+              const headers = tableData.headers
+              
+              for (const group of valuesGroups) {
+                const valuesStr = group.slice(1, -1) // remove parentheses
+                const values = valuesStr.split(',').map(v => {
+                  const trimmed = v.trim()
+                  if ((trimmed.startsWith("'") && trimmed.endsWith("'")) || (trimmed.startsWith('"') && trimmed.endsWith('"'))) {
+                    return trimmed.slice(1, -1)
+                  }
+                  const num = Number(trimmed)
+                  return isNaN(num) || trimmed === '' ? trimmed : num
+                })
+        
+                let finalRow: (string|number)[] = new Array(headers.length).fill("NULL");
+        
+                if (columnListStr) {
+                  const columns = columnListStr.split(',').map(c => c.trim().replace(/["`]/g, ''))
+                  if (columns.length !== values.length) {
+                    throw new Error(`Column count (${columns.length}) does not match value count (${values.length}).`)
+                  }
+                  columns.forEach((colName, index) => {
+                    const headerIndex = headers.findIndex(h => h.toLowerCase() === colName.toLowerCase())
+                    if (headerIndex === -1) {
+                      throw new Error(`Unknown column '${colName}' in '${tableName}'.`)
+                    }
+                    finalRow[headerIndex] = values[index]
+                  })
+                } else {
+                  if (values.length !== headers.length) {
+                    throw new Error(`Column count (${headers.length}) does not match value count (${values.length}).`)
+                  }
+                  finalRow = values
+                }
+        
+                tableData.rows.push(finalRow)
+                rowsAdded++
+              }
+              
+              const message = `${rowsAdded} row(s) affected.`
+              messages.push(message)
+              lastResult = { headers: ["Status"], rows: [[message]] }
+
+          } else if (describeMatch) {
+            const tableName = describeMatch[1]
+            if (tableName in tempTablesSchemas) {
+              lastResult = tempTablesSchemas[tableName]
+              messages.push(`DESCRIBE on table '${tableName}' successful.`)
+            } else {
               throw new Error(`Table '${tableName}' doesn't exist.`)
             }
-    
-            const columnListStr = insertMatch[2]
-            const valuesStr = insertMatch[3]
-    
-            const values = valuesStr.split(',').map(v => {
-              const trimmed = v.trim()
-              if ((trimmed.startsWith("'") && trimmed.endsWith("'")) || (trimmed.startsWith('"') && trimmed.endsWith('"'))) {
-                return trimmed.slice(1, -1)
-              }
-              const num = Number(trimmed)
-              return isNaN(num) || trimmed === '' ? trimmed : num
-            })
-    
-            const headers = tableData.headers
-            let finalRow: (string|number)[] = new Array(headers.length).fill("NULL");
-    
-            if (columnListStr) {
-              const columns = columnListStr.split(',').map(c => c.trim().replace(/["`]/g, ''))
-              if (columns.length !== values.length) {
-                throw new Error(`Column count (${columns.length}) does not match value count (${values.length}).`)
-              }
-              columns.forEach((colName, index) => {
-                const headerIndex = headers.findIndex(h => h.toLowerCase() === colName.toLowerCase())
-                if (headerIndex === -1) {
-                  throw new Error(`Unknown column '${colName}' in '${tableName}'.`)
-                }
-                finalRow[headerIndex] = values[index]
-              })
+          } else if (selectMatch) {
+            const tableName = selectMatch[1]
+            if (tableName in tempTablesData) {
+              lastResult = tempTablesData[tableName]
+              messages.push(`SELECT on table '${tableName}' successful.`)
             } else {
-              if (values.length !== headers.length) {
-                throw new Error(`Column count (${headers.length}) does not match value count (${values.length}).`)
-              }
-              finalRow = values
+              throw new Error(`Table '${tableName}' doesn't exist.`)
             }
-    
-            const updatedData = {
-              ...tablesData,
-              [tableName]: {
-                ...tableData,
-                rows: [...tableData.rows, finalRow]
-              }
-            }
-            
-            setTablesData(updatedData)
-            try {
-              localStorage.setItem("sql-flow-tables-data", JSON.stringify(updatedData))
-            } catch (e) {
-              console.error("Failed to write to localStorage", e)
-            }
-    
-            setResults({
-              headers: ["Status"],
-              rows: [[`1 row(s) affected.`]],
-            })
-        } else if (describeMatch) {
-          const tableName = describeMatch[1]
-          if (tableName in tablesSchemas) {
-            setResults(tablesSchemas[tableName])
+          } else if (lowerCaseQuery.includes("error")) {
+            throw new Error("Syntax error near 'error' keyword.")
           } else {
-            throw new Error(`Table '${tableName}' doesn't exist.`)
+            const message = `Query executed successfully.`
+            messages.push(message)
+            lastResult = { headers: ["Status"], rows: [[message]] }
           }
-        } else if (selectMatch) {
-          const tableName = selectMatch[1]
-          if (tableName in tablesData) {
-            setResults(tablesData[tableName])
-          } else {
-            throw new Error(`Table '${tableName}' doesn't exist.`)
-          }
-        } else if (lowerCaseQuery.includes("error")) {
-          throw new Error("Syntax error near 'error' keyword.")
-        } else {
-          setResults({
-            headers: ["Status"],
-            rows: [["Query executed successfully."]],
-          })
         }
+
+        // After loop, set the final state
+        setTablesSchemas(tempTablesSchemas)
+        setTablesData(tempTablesData)
+        setResults(lastResult)
+
+        try {
+          localStorage.setItem("sql-flow-tables-schemas", JSON.stringify(tempTablesSchemas))
+          localStorage.setItem("sql-flow-tables-data", JSON.stringify(tempTablesData))
+        } catch (e) {
+          console.error("Failed to write to localStorage", e)
+        }
+
       } catch (e: any) {
         const errorMessage = e.message || "An unknown error occurred."
         setError(errorMessage)
