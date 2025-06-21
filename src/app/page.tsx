@@ -19,11 +19,11 @@ const initialQuery = `SELECT * FROM users;`
 
 const initialMockData: { [key: string]: QueryResult } = {
   users: {
-    headers: ["id", "name", "email", "country"],
+    headers: ["user_id", "username", "email"],
     rows: [
-      [1, "John Doe", "john.doe@example.com", "USA"],
-      [2, "Jane Smith", "jane.smith@example.com", "USA"],
-      [4, "Peter Jones", "peter.jones@example.com", "USA"],
+      [10, "johndoe", "john.doe@example.com"],
+      [11, "janesmith", "jane.smith@example.com"],
+      [12, "peterjones", "peter.jones@example.com"],
     ],
   },
   products: {
@@ -40,10 +40,9 @@ const initialSchemas: { [key: string]: QueryResult } = {
   users: {
     headers: ["Field", "Type", "Null", "Key", "Default", "Extra"],
     rows: [
-      ["id", "INT", "NO", "PRI", "NULL", ""],
-      ["name", "VARCHAR(255)", "NO", "", "NULL", ""],
+      ["user_id", "INT", "NO", "PRI", "NULL", ""],
+      ["username", "VARCHAR(255)", "NO", "", "NULL", ""],
       ["email", "VARCHAR(255)", "NO", "UNI", "NULL", ""],
-      ["country", "VARCHAR(255)", "YES", "", "NULL", ""],
     ],
   },
   products: {
@@ -238,7 +237,7 @@ export default function Home() {
 
           const createTableMatch = lowerCaseQuery.match(/^create\s+table\s+(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)\s*\(([\s\S]+)\)/)
           const describeMatch = lowerCaseQuery.match(/^describe\s+(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)$/)
-          const insertMatch = cleanedQuery.match(/^insert\s+into\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s*(?:\(([^)]+)\))?\s*values\s*(.*)/i)
+          const insertMatch = cleanedQuery.match(/^insert\s+into\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s*(?:\(([^)]+)\))?\s*values\s*([\s\S]*)/i)
           const selectMatch = lowerCaseQuery.match(/^select\s+(.+?)\s+from\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?(?:\s+where\s+([\s\S]+))?$/)
           const updateMatch = cleanedQuery.match(/^update\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s+set\s+([\s\S]+?)(?:\s+where\s+([\s\S]+))?$/i);
           const dropTableMatch = lowerCaseQuery.match(/^drop\s+table\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?$/);
