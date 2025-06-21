@@ -1,7 +1,7 @@
 "use client"
 
 import * as React from "react"
-import { Play, Save, Trash2, Loader2 } from "lucide-react"
+import { Play, Save, Trash2, Loader2, Wand2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -93,13 +93,15 @@ export function QueryEditorPanel({ query, setQuery, onExecute, onSave, isLoading
           </Button>
         </div>
       </div>
-      <div className="flex-1 p-2">
-        <Textarea
-          value={query}
-          onChange={(e) => setQuery(e.target.value)}
-          className="h-full resize-none font-code text-base"
-          placeholder="-- Write your SQL query here, e.g., SELECT * FROM users;"
-        />
+      <div className="flex-1 p-2 flex flex-col">
+        <div className="query-editor-wrapper flex-1">
+          <Textarea
+            value={query}
+            onChange={(e) => setQuery(e.target.value)}
+            className="h-full resize-none font-code text-base transition-colors focus:border-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
+            placeholder="-- Write your SQL query here, e.g., SELECT * FROM users;"
+          />
+        </div>
       </div>
     </div>
   )

@@ -4,24 +4,24 @@
 
 @layer base {
   :root {
-    --background: 0 0% 100%;
-    --foreground: 224 71.4% 4.1%;
-    --card: 0 0% 100%;
-    --card-foreground: 224 71.4% 4.1%;
-    --popover: 0 0% 100%;
-    --popover-foreground: 224 71.4% 4.1%;
+    --background: 210 20% 98%;
+    --foreground: 220 13% 9%;
+    --card: 210 20% 98%;
+    --card-foreground: 220 13% 9%;
+    --popover: 210 20% 98%;
+    --popover-foreground: 220 13% 9%;
     --primary: 217 91% 60%;
     --primary-foreground: 0 0% 98%;
-    --secondary: 210 40% 96.1%;
+    --secondary: 210 20% 91%;
     --secondary-foreground: 220 13% 9%;
-    --muted: 210 40% 96.1%;
+    --muted: 210 20% 91%;
     --muted-foreground: 220 8.9% 46.1%;
-    --accent: 142 71% 45%;
+    --accent: 152 71% 45%;
     --accent-foreground: 0 0% 98%;
     --destructive: 0 84.2% 60.2%;
     --destructive-foreground: 0 0% 98%;
-    --border: 220 13% 91%;
-    --input: 220 13% 91%;
+    --border: 210 20% 85%;
+    --input: 210 20% 85%;
     --ring: 217 91% 60%;
     --radius: 0.5rem;
     --chart-1: 12 76% 61%;
@@ -44,7 +44,7 @@
     --secondary-foreground: 210 20% 98%;
     --muted: 215 27.9% 16.9%;
     --muted-foreground: 217.9 10.6% 64.9%;
-    --accent: 142 71% 45%;
+    --accent: 152 71% 45%;
     --accent-foreground: 0 0% 98%;
     --destructive: 0 62.8% 30.6%;
     --destructive-foreground: 0 0% 98%;
@@ -65,5 +65,28 @@
   }
   body {
     @apply bg-background text-foreground;
+  }
+}
+
+@layer components {
+  .query-editor-wrapper {
+    @apply relative;
+  }
+  /* The pseudo-element for the gradient border */
+  .query-editor-wrapper::before {
+    content: "";
+    pointer-events: none; /* Make it non-interactive */
+    @apply absolute inset-[-1px] z-0 rounded-[calc(var(--radius)+1px)];
+    @apply bg-gradient-to-r from-blue-500 via-purple-500 to-pink-500;
+    opacity: 0;
+    transition: opacity 300ms ease-in-out;
+  }
+  /* Show the border on focus-within */
+  .query-editor-wrapper:focus-within::before {
+    opacity: 1;
+  }
+  /* Ensure the textarea is on top */
+  .query-editor-wrapper > textarea {
+    @apply relative z-10;
   }
 }
