@@ -1,4 +1,3 @@
-
 "use client"
 
 import { useState, useEffect } from "react"
@@ -15,46 +14,11 @@ import { ResultsPanel } from "@/components/results-panel"
 import { SidePanel } from "@/components/side-panel"
 import { DatabaseSidebar } from "@/components/database-sidebar"
 
-const initialQuery = `SELECT * FROM users;`
+const initialQuery = ""
 
-const initialMockData: { [key: string]: QueryResult } = {
-  users: {
-    headers: ["user_id", "username", "email"],
-    rows: [
-      [10, "johndoe", "john.doe@example.com"],
-      [11, "janesmith", "jane.smith@example.com"],
-      [12, "peterjones", "peter.jones@example.com"],
-    ],
-  },
-  products: {
-    headers: ["product_id", "product_name", "price", "stock"],
-    rows: [
-      [101, "Laptop", 1200, 50],
-      [102, "Mouse", 25, 200],
-      [103, "Keyboard", 75, 150],
-    ],
-  },
-}
+const initialMockData: { [key: string]: QueryResult } = {}
 
-const initialSchemas: { [key: string]: QueryResult } = {
-  users: {
-    headers: ["Field", "Type", "Null", "Key", "Default", "Extra"],
-    rows: [
-      ["user_id", "INT", "NO", "PRI", "NULL", ""],
-      ["username", "VARCHAR(255)", "NO", "", "NULL", ""],
-      ["email", "VARCHAR(255)", "NO", "UNI", "NULL", ""],
-    ],
-  },
-  products: {
-    headers: ["Field", "Type", "Null", "Key", "Default", "Extra"],
-    rows: [
-      ["product_id", "INT", "NO", "PRI", "NULL", ""],
-      ["product_name", "VARCHAR(255)", "NO", "", "NULL", ""],
-      ["price", "DECIMAL(10, 2)", "NO", "", "NULL", ""],
-      ["stock", "INT", "YES", "", "0", ""],
-    ],
-  },
-};
+const initialSchemas: { [key: string]: QueryResult } = {};
 
 export default function Home() {
   const [query, setQuery] = useState<string>("")
