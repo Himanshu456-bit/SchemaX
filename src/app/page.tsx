@@ -263,30 +263,47 @@ export default function Home() {
               lastResult = { headers: ["Status"], rows: [[message]] };
 
             } else if (addColumnMatch) {
-              const columnName = addColumnMatch[2];
+              const columnName = addColumnMatch[2].replace(/["`]/g, '');
               const columnDefinition = addColumnMatch[3];
               const tableSchema = tempTablesSchemas[tableName];
 
               if (tableSchema.rows.some(r => r[0].toLowerCase() === columnName.toLowerCase())) {
                 throw new Error(`Column '${columnName}' already exists in table '${tableName}'.`);
               }
+              
+              const newDefMatch = columnDefinition.trim().match(/^([\w\(\d, \)]+)(.*)$/s);
+              if (!newDefMatch) {
+                throw new Error(`Invalid column definition for add: "${columnDefinition}"`);
+              }
+              const [, newType, restStr] = newDefMatch;
 
-              const lowerDef = columnDefinition.toLowerCase();
-              const isNotNull = lowerDef.includes('not null');
-              const type = lowerDef.replace(/not\s+null/i, '').trim().toUpperCase();
+              const rest = restStr.trim();
+              const lowerRest = rest.toLowerCase();
 
-              tableSchema.rows.push([columnName, type, isNotNull ? "NO" : "YES", "", "NULL", ""]);
+              const defaultMatch = rest.match(/default\s+((?:'(?:[^']|'')*'|"(?:[^"]|"")*"|[^ ,]+))/i);
+              let defaultValue = "NULL";
+              if (defaultMatch) {
+                  defaultValue = defaultMatch[1];
+                  if ((defaultValue.startsWith("'") && defaultValue.endsWith("'"))) {
+                      defaultValue = defaultValue.slice(1, -1).replace(/''/g, "'");
+                  } else if (defaultValue.startsWith('"') && defaultValue.endsWith('"')) {
+                      defaultValue = defaultValue.slice(1, -1).replace(/""/g, '"');
+                  }
+              }
+
+              tableSchema.rows.push([columnName, newType.trim().toUpperCase(), lowerRest.includes('not null') ? 'NO' : 'YES', '', defaultValue, '']);
         
               const tableData = tempTablesData[tableName];
               tableData.headers.push(columnName);
-              tableData.rows.forEach(row => row.push("NULL"));
+              const valueForExistingRows = lowerRest.includes('not null') ? defaultValue : 'NULL';
+              tableData.rows.forEach(row => row.push(valueForExistingRows === 'NULL' ? "NULL" : valueForExistingRows));
         
               const message = `Table '${tableName}' altered, column '${columnName}' added.`;
               messages.push(message);
               lastResult = { headers: ["Status"], rows: [[message]] };
 
             } else if (dropColumnMatch) {
-              const columnName = dropColumnMatch[2];
+              const columnName = dropColumnMatch[2].replace(/["`]/g, '');
               const tableSchema = tempTablesSchemas[tableName];
               const tableData = tempTablesData[tableName];
         
@@ -305,7 +322,7 @@ export default function Home() {
               lastResult = { headers: ["Status"], rows: [[message]] };
 
             } else if (modifyColumnMatch) {
-              const columnName = modifyColumnMatch[2];
+              const columnName = modifyColumnMatch[2].replace(/["`]/g, '');
               const newDefinition = modifyColumnMatch[3];
               const tableSchema = tempTablesSchemas[tableName];
         
@@ -313,21 +330,38 @@ export default function Home() {
               if (!columnSchemaRow) {
                 throw new Error(`Column '${columnName}' does not exist in table '${tableName}'.`);
               }
-              
-              const lowerDef = newDefinition.toLowerCase();
-              const isNotNull = lowerDef.includes('not null');
-              const type = lowerDef.replace(/not\s+null/i, '').trim().toUpperCase();
 
-              columnSchemaRow[1] = type;
-              columnSchemaRow[2] = isNotNull ? 'NO' : 'YES';
+              const newDefMatch = newDefinition.trim().match(/^([\w\(\d, \)]+)(.*)$/s);
+              if (!newDefMatch) {
+                throw new Error(`Invalid column definition for modify: "${newDefinition}"`);
+              }
+              const [, newType, restStr] = newDefMatch;
+              
+              const rest = restStr.trim();
+              const lowerRest = rest.toLowerCase();
+
+              const defaultMatch = rest.match(/default\s+((?:'(?:[^']|'')*'|"(?:[^"]|"")*"|[^ ,]+))/i);
+              let defaultValue = "NULL";
+              if (defaultMatch) {
+                  defaultValue = defaultMatch[1];
+                  if ((defaultValue.startsWith("'") && defaultValue.endsWith("'"))) {
+                      defaultValue = defaultValue.slice(1, -1).replace(/''/g, "'");
+                  } else if (defaultValue.startsWith('"') && defaultValue.endsWith('"')) {
+                      defaultValue = defaultValue.slice(1, -1).replace(/""/g, '"');
+                  }
+              }
+
+              columnSchemaRow[1] = newType.trim().toUpperCase();
+              columnSchemaRow[2] = lowerRest.includes('not null') ? 'NO' : 'YES';
+              columnSchemaRow[4] = defaultValue;
               
               const message = `Table '${tableName}' altered, column '${columnName}' modified.`;
               messages.push(message);
               lastResult = { headers: ["Status"], rows: [[message]] };
 
             } else if (changeColumnMatch) {
-              const oldColumnName = changeColumnMatch[1];
-              const newColumnName = changeColumnMatch[2];
+              const oldColumnName = changeColumnMatch[1].replace(/["`]/g, '');
+              const newColumnName = changeColumnMatch[2].replace(/["`]/g, '');
               const newDefinition = changeColumnMatch[3];
 
               const tableSchema = tempTablesSchemas[tableName];
@@ -348,13 +382,30 @@ export default function Home() {
                   throw new Error(`Column schema for '${oldColumnName}' not found.`);
               }
               
-              const lowerDef = newDefinition.toLowerCase();
-              const isNotNull = lowerDef.includes('not null');
-              const type = lowerDef.replace(/not\s+null/i, '').trim().toUpperCase();
+              const newDefMatch = newDefinition.trim().match(/^([\w\(\d, \)]+)(.*)$/s);
+              if (!newDefMatch) {
+                throw new Error(`Invalid column definition for change: "${newDefinition}"`);
+              }
+              const [, newType, restStr] = newDefMatch;
+              
+              const rest = restStr.trim();
+              const lowerRest = rest.toLowerCase();
+
+              const defaultMatch = rest.match(/default\s+((?:'(?:[^']|'')*'|"(?:[^"]|"")*"|[^ ,]+))/i);
+              let defaultValue = "NULL";
+              if (defaultMatch) {
+                  defaultValue = defaultMatch[1];
+                  if ((defaultValue.startsWith("'") && defaultValue.endsWith("'"))) {
+                      defaultValue = defaultValue.slice(1, -1).replace(/''/g, "'");
+                  } else if (defaultValue.startsWith('"') && defaultValue.endsWith('"')) {
+                      defaultValue = defaultValue.slice(1, -1).replace(/""/g, '"');
+                  }
+              }
               
               columnSchemaRow[0] = newColumnName;
-              columnSchemaRow[1] = type;
-              columnSchemaRow[2] = isNotNull ? 'NO' : 'YES';
+              columnSchemaRow[1] = newType.trim().toUpperCase();
+              columnSchemaRow[2] = lowerRest.includes('not null') ? 'NO' : 'YES';
+              columnSchemaRow[4] = defaultValue;
 
               const message = `Table '${tableName}' altered, column '${oldColumnName}' changed to '${newColumnName}'.`;
               messages.push(message);
@@ -461,7 +512,6 @@ export default function Home() {
             }
             const columnsPart = createTableMatch[2];
 
-            // Separate column definitions from table constraints
             const definitions: string[] = [];
             let currentDef = '';
             let parenDepth = 0;
@@ -486,21 +536,27 @@ export default function Home() {
                   throw new Error(`Invalid column definition: "${colStr}"`);
               }
               const [, name, type, restStr] = match;
-              const rest = restStr.trim().toLowerCase();
+              const rest = restStr.trim();
+              const lowerRest = rest.toLowerCase();
 
-              const defaultMatch = rest.match(/default\s+(.*?)(?:\s+(?:not null|primary key|unique|auto_increment|on update)|$)/i);
-              let defaultValue = defaultMatch ? defaultMatch[1].trim() : "NULL";
-              if (defaultValue.startsWith("'") && defaultValue.endsWith("'")) {
-                defaultValue = defaultValue.slice(1, -1);
+              const defaultMatch = rest.match(/default\s+((?:'(?:[^']|'')*'|"(?:[^"]|"")*"|[^ ,]+))/i);
+              let defaultValue = "NULL";
+              if (defaultMatch) {
+                  defaultValue = defaultMatch[1];
+                  if ((defaultValue.startsWith("'") && defaultValue.endsWith("'"))) {
+                      defaultValue = defaultValue.slice(1, -1).replace(/''/g, "'");
+                  } else if (defaultValue.startsWith('"') && defaultValue.endsWith('"')) {
+                      defaultValue = defaultValue.slice(1, -1).replace(/""/g, '"');
+                  }
               }
 
               return {
                   Field: name.replace(/["`]/g, ''),
                   Type: type.trim().toUpperCase(),
-                  Null: rest.includes('not null') ? 'NO' : 'YES',
-                  Key: rest.includes('primary key') ? 'PRI' : (rest.includes('unique key') || rest.includes('unique')) ? 'UNI' : '',
+                  Null: lowerRest.includes('not null') ? 'NO' : 'YES',
+                  Key: lowerRest.includes('primary key') ? 'PRI' : (lowerRest.includes('unique key') || lowerRest.includes('unique')) ? 'UNI' : '',
                   Default: defaultValue,
-                  Extra: rest.includes('auto_increment') ? 'auto_increment' : ''
+                  Extra: lowerRest.includes('auto_increment') ? 'auto_increment' : ''
               };
             });
 
