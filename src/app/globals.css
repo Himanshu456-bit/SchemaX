@@ -76,7 +76,7 @@
   .query-editor-wrapper::before {
     content: "";
     pointer-events: none; /* Make it non-interactive */
-    @apply absolute inset-[-2px] z-0 rounded-[calc(var(--radius)+2px)];
+    @apply absolute inset-[-3px] z-0 rounded-[calc(var(--radius)+3px)];
     background: hsl(var(--primary));
     opacity: 0;
     transition: opacity 300ms ease-in-out;
