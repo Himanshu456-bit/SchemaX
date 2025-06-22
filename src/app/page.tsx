@@ -242,16 +242,22 @@ export default function Home() {
             const addColumnMatch = alterClause.match(/^add\s+(?:column\s+)?(["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)\s+(.*)/i);
             const dropColumnMatch = alterClause.match(/^(?:drop\s+column|drop)\s+(["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)/i);
             const modifyColumnMatch = alterClause.match(/^(?:modify\s+column|modify|alter\s+column|alter)\s+(["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)\s+(.*)/i);
-        
+            const changeColumnMatch = alterClause.match(/^(?:change\s+column|change)\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s+(.*)/i);
+
             if (addColumnMatch) {
               const columnName = addColumnMatch[2];
-              const columnType = addColumnMatch[3].toUpperCase();
-        
+              const columnDefinition = addColumnMatch[3];
               const tableSchema = tempTablesSchemas[tableName];
+
               if (tableSchema.rows.some(r => r[0].toLowerCase() === columnName.toLowerCase())) {
                 throw new Error(`Column '${columnName}' already exists in table '${tableName}'.`);
               }
-              tableSchema.rows.push([columnName, columnType, "YES", "", "NULL", ""]);
+
+              const lowerDef = columnDefinition.toLowerCase();
+              const isNotNull = lowerDef.includes('not null');
+              const type = lowerDef.replace(/not\s+null/i, '').trim().toUpperCase();
+
+              tableSchema.rows.push([columnName, type, isNotNull ? "NO" : "YES", "", "NULL", ""]);
         
               const tableData = tempTablesData[tableName];
               tableData.headers.push(columnName);
@@ -260,6 +266,7 @@ export default function Home() {
               const message = `Table '${tableName}' altered, column '${columnName}' added.`;
               messages.push(message);
               lastResult = { headers: ["Status"], rows: [[message]] };
+
             } else if (dropColumnMatch) {
               const columnName = dropColumnMatch[2];
               const tableSchema = tempTablesSchemas[tableName];
@@ -278,21 +285,63 @@ export default function Home() {
               const message = `Table '${tableName}' altered, column '${columnName}' dropped.`;
               messages.push(message);
               lastResult = { headers: ["Status"], rows: [[message]] };
+
             } else if (modifyColumnMatch) {
               const columnName = modifyColumnMatch[2];
-              const newType = modifyColumnMatch[3].toUpperCase();
+              const newDefinition = modifyColumnMatch[3];
               const tableSchema = tempTablesSchemas[tableName];
         
               const columnSchemaRow = tableSchema.rows.find(row => row[0].toLowerCase() === columnName.toLowerCase());
               if (!columnSchemaRow) {
                 throw new Error(`Column '${columnName}' does not exist in table '${tableName}'.`);
               }
-        
-              columnSchemaRow[1] = newType;
+              
+              const lowerDef = newDefinition.toLowerCase();
+              const isNotNull = lowerDef.includes('not null');
+              const type = lowerDef.replace(/not\s+null/i, '').trim().toUpperCase();
+
+              columnSchemaRow[1] = type;
+              columnSchemaRow[2] = isNotNull ? 'NO' : 'YES';
               
               const message = `Table '${tableName}' altered, column '${columnName}' modified.`;
               messages.push(message);
               lastResult = { headers: ["Status"], rows: [[message]] };
+
+            } else if (changeColumnMatch) {
+              const oldColumnName = changeColumnMatch[1];
+              const newColumnName = changeColumnMatch[2];
+              const newDefinition = changeColumnMatch[3];
+
+              const tableSchema = tempTablesSchemas[tableName];
+              const tableData = tempTablesData[tableName];
+
+              if (tableSchema.rows.some(r => r[0].toLowerCase() === newColumnName.toLowerCase() && r[0].toLowerCase() !== oldColumnName.toLowerCase())) {
+                  throw new Error(`Column '${newColumnName}' already exists in table '${tableName}'.`);
+              }
+
+              const columnIndex = tableData.headers.findIndex(h => h.toLowerCase() === oldColumnName.toLowerCase());
+              if (columnIndex === -1) {
+                  throw new Error(`Column '${oldColumnName}' does not exist in table '${tableName}'.`);
+              }
+              tableData.headers[columnIndex] = newColumnName;
+
+              const columnSchemaRow = tableSchema.rows.find(row => row[0].toLowerCase() === oldColumnName.toLowerCase());
+              if (!columnSchemaRow) {
+                  throw new Error(`Column schema for '${oldColumnName}' not found.`);
+              }
+              
+              const lowerDef = newDefinition.toLowerCase();
+              const isNotNull = lowerDef.includes('not null');
+              const type = lowerDef.replace(/not\s+null/i, '').trim().toUpperCase();
+              
+              columnSchemaRow[0] = newColumnName;
+              columnSchemaRow[1] = type;
+              columnSchemaRow[2] = isNotNull ? 'NO' : 'YES';
+
+              const message = `Table '${tableName}' altered, column '${oldColumnName}' changed to '${newColumnName}'.`;
+              messages.push(message);
+              lastResult = { headers: ["Status"], rows: [[message]] };
+
             } else {
               throw new Error(`Unsupported ALTER TABLE clause: ${alterClause}`);
             }
