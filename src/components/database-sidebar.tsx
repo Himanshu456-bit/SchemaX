@@ -1,3 +1,4 @@
+
 "use client"
 
 import { Database, Folder, Table } from "lucide-react"
@@ -9,10 +10,17 @@ import {
 } from "@/components/ui/accordion"
 
 interface DatabaseSidebarProps {
-  tableNames: string[]
+  databases: {
+    [dbName: string]: {
+      tableNames: string[]
+    }
+  };
+  currentDatabase: string | null;
 }
 
-export function DatabaseSidebar({ tableNames }: DatabaseSidebarProps) {
+export function DatabaseSidebar({ databases, currentDatabase }: DatabaseSidebarProps) {
+  const sortedDbNames = Object.keys(databases).sort();
+
   return (
     <div className="flex h-full flex-col md:border-r">
       <div className="p-2 flex items-center justify-between border-b">
@@ -22,39 +30,45 @@ export function DatabaseSidebar({ tableNames }: DatabaseSidebarProps) {
         </h2>
       </div>
       <div className="flex-1 p-2">
-        <Accordion type="multiple" defaultValue={["db"]} className="w-full">
-          <AccordionItem value="db" className="border-b-0">
-            <AccordionTrigger className="font-semibold text-base py-2 hover:no-underline">
-              <div className="flex items-center gap-2">
-                <Database className="h-4 w-4" />
-                <span>schemax_db</span>
-              </div>
-            </AccordionTrigger>
-            <AccordionContent className="pl-4 pt-1">
-              <Accordion type="single" collapsible defaultValue="tables" className="w-full">
-                <AccordionItem value="tables" className="border-b-0">
-                  <AccordionTrigger className="py-2 hover:no-underline font-normal">
-                    <div className="flex items-center gap-2">
-                      <Folder className="h-4 w-4" />
-                      <span>Tables ({tableNames.length})</span>
-                    </div>
-                  </AccordionTrigger>
-                  <AccordionContent className="pl-6 space-y-1 pt-2">
-                    {tableNames.map((table) => (
-                      <div key={table} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground cursor-pointer p-1.5 rounded-md hover:bg-muted/80">
-                        <Table className="h-4 w-4" />
-                        <span>{table}</span>
-                      </div>
-                    ))}
-                    {tableNames.length === 0 && (
-                      <p className="text-sm text-muted-foreground ml-1">No tables.</p>
-                    )}
-                  </AccordionContent>
-                </AccordionItem>
-              </Accordion>
-            </AccordionContent>
-          </AccordionItem>
-        </Accordion>
+        {sortedDbNames.length > 0 ? (
+          <Accordion type="multiple" defaultValue={currentDatabase ? [currentDatabase] : []} className="w-full">
+            {sortedDbNames.map((dbName) => (
+              <AccordionItem value={dbName} key={dbName} className="border-b-0">
+                <AccordionTrigger className={`font-semibold text-base py-2 hover:no-underline rounded-md px-2 ${dbName === currentDatabase ? 'bg-primary/10 text-primary' : ''}`}>
+                  <div className="flex items-center gap-2">
+                    <Database className="h-4 w-4" />
+                    <span>{dbName}</span>
+                  </div>
+                </AccordionTrigger>
+                <AccordionContent className="pl-4 pt-1">
+                  <Accordion type="single" collapsible defaultValue="tables" className="w-full">
+                    <AccordionItem value="tables" className="border-b-0">
+                      <AccordionTrigger className="py-2 hover:no-underline font-normal">
+                        <div className="flex items-center gap-2">
+                          <Folder className="h-4 w-4" />
+                          <span>Tables ({databases[dbName].tableNames.length})</span>
+                        </div>
+                      </AccordionTrigger>
+                      <AccordionContent className="pl-6 space-y-1 pt-2">
+                        {databases[dbName].tableNames.map((table) => (
+                          <div key={table} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground cursor-pointer p-1.5 rounded-md hover:bg-muted/80">
+                            <Table className="h-4 w-4" />
+                            <span>{table}</span>
+                          </div>
+                        ))}
+                        {databases[dbName].tableNames.length === 0 && (
+                          <p className="text-sm text-muted-foreground ml-1">No tables.</p>
+                        )}
+                      </AccordionContent>
+                    </AccordionItem>
+                  </Accordion>
+                </AccordionContent>
+              </AccordionItem>
+            ))}
+          </Accordion>
+        ) : (
+          <p className="p-4 text-center text-muted-foreground">No databases found. Create one to get started!</p>
+        )}
       </div>
     </div>
   )

@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState, useEffect } from "react"
+import { useState, useEffect, useMemo } from "react"
 import { useToast } from "@/hooks/use-toast"
 import {
   ResizableHandle,
@@ -20,9 +20,19 @@ import { Database, History, Table, Terminal } from "lucide-react"
 
 const initialQuery = ""
 
-const initialMockData: { [key: string]: QueryResult } = {}
+interface DatabaseStructure {
+  [dbName: string]: {
+    tablesData: { [tableName: string]: QueryResult };
+    tablesSchemas: { [tableName: string]: QueryResult };
+  }
+}
 
-const initialSchemas: { [key: string]: QueryResult } = {};
+const initialDatabases: DatabaseStructure = {
+  schemax_db: {
+    tablesData: {},
+    tablesSchemas: {},
+  }
+}
 
 export default function Home() {
   const [query, setQuery] = useState<string>("")
@@ -30,8 +40,8 @@ export default function Home() {
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [history, setHistory] = useState<string[]>([])
-  const [tablesData, setTablesData] = useState<{ [key: string]: QueryResult }>(initialMockData)
-  const [tablesSchemas, setTablesSchemas] = useState<{ [key: string]: QueryResult }>(initialSchemas)
+  const [databases, setDatabases] = useState<DatabaseStructure>(initialDatabases)
+  const [currentDatabase, setCurrentDatabase] = useState<string | null>("schemax_db")
   const { toast } = useToast()
 
   useEffect(() => {
@@ -40,11 +50,21 @@ export default function Home() {
       const storedHistory = localStorage.getItem("schemax-history")
       if (storedHistory) setHistory(JSON.parse(storedHistory))
 
-      const storedSchemas = localStorage.getItem("schemax-tables-schemas")
-      if (storedSchemas) setTablesSchemas(JSON.parse(storedSchemas))
+      const storedDatabases = localStorage.getItem("schemax-databases")
+      if (storedDatabases) {
+        const parsed = JSON.parse(storedDatabases)
+        if (typeof parsed === 'object' && parsed !== null && Object.keys(parsed).length > 0) {
+          setDatabases(parsed)
+        }
+      }
       
-      const storedData = localStorage.getItem("schemax-tables-data")
-      if (storedData) setTablesData(JSON.parse(storedData))
+      const storedCurrentDb = localStorage.getItem("schemax-current-database")
+      if (storedCurrentDb) {
+        setCurrentDatabase(storedCurrentDb)
+      } else {
+        const dbKeys = storedDatabases ? Object.keys(JSON.parse(storedDatabases)) : [];
+        setCurrentDatabase(dbKeys.length > 0 ? dbKeys[0] : null);
+      }
 
     } catch (e) {
       console.error("Failed to read from localStorage", e)
@@ -115,6 +135,7 @@ export default function Home() {
             return v.slice(1, -1);
           }
           if (v.toLowerCase() === 'null') return "NULL";
+          if (v.toLowerCase() === 'current_timestamp') return new Date().toISOString();
           const num = Number(v);
           return isNaN(num) || v === "" ? v : num;
         });
@@ -169,8 +190,8 @@ export default function Home() {
       }
 
 
-      let tempTablesData = JSON.parse(JSON.stringify(tablesData))
-      let tempTablesSchemas = JSON.parse(JSON.stringify(tablesSchemas))
+      let tempDatabases = JSON.parse(JSON.stringify(databases))
+      let newCurrentDb = currentDatabase;
       let lastResult: QueryResult | null = null
       let messages: string[] = []
 
@@ -199,21 +220,95 @@ export default function Home() {
 
           const lowerCaseQuery = cleanedQuery.toLowerCase()
 
-          const createTableMatch = lowerCaseQuery.match(/^create\s+table\s+(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)\s*\(([\s\S]+)\)/)
-          const describeMatch = lowerCaseQuery.match(/^describe\s+(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)$/)
+          const createTableMatch = lowerCaseQuery.match(/^create\s+table\s+(?:if\s+not\s+exists\s+)?(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)\s*\(([\s\S]+)\)/);
+          const describeMatch = lowerCaseQuery.match(/^(?:describe|desc)\s+(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)$/);
           const insertMatch = cleanedQuery.match(/^insert\s+into\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s*(?:\(([^)]+)\))?\s*values\s*([\s\S]*)/i)
           const insertSetMatch = cleanedQuery.match(/^insert\s+into\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s+set\s+([\s\S]+)/i);
           const selectMatch = lowerCaseQuery.match(/^select\s+(.+?)\s+from\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?(?:\s+where\s+(.+?))?(?:\s+order\s+by\s+(.+?))?(?:\s+limit\s+(\d+))?$/)
           const updateMatch = cleanedQuery.match(/^update\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s+set\s+([\s\S]+?)(?:\s+where\s+([\s\S]+))?$/i);
-          const dropTableMatch = lowerCaseQuery.match(/^drop\s+table\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?$/);
+          const dropTableMatch = lowerCaseQuery.match(/^drop\s+table\s+(?:if\s+exists\s+)?["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?$/);
           const deleteMatch = cleanedQuery.match(/^delete\s+from\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?(?:\s+where\s+([\s\S]+))?$/i);
           const alterTableMatch = cleanedQuery.match(/^alter\s+table\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s+(.*)$/i);
           const truncateTableMatch = lowerCaseQuery.match(/^truncate\s+table\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?$/);
           const renameTableMatch = lowerCaseQuery.match(/^rename\s+table\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s+to\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?$/);
 
-          if (deleteMatch) {
+          const createDbMatch = lowerCaseQuery.match(/^create\s+database\s+(?:if\s+not\s+exists\s+)?(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)$/);
+          const dropDbMatch = lowerCaseQuery.match(/^drop\s+database\s+(?:if\s+exists\s+)?(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)$/);
+          const useDbMatch = lowerCaseQuery.match(/^use\s+(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)$/);
+          const showDatabasesMatch = lowerCaseQuery.match(/^show\s+databases$/);
+          const showTablesMatch = lowerCaseQuery.match(/^show\s+tables$/);
+          
+          if (showDatabasesMatch) {
+            const dbNames = Object.keys(tempDatabases);
+            lastResult = {
+              headers: [`Database (${dbNames.length})`],
+              rows: dbNames.map(name => [name])
+            };
+            messages.push(`Showing ${dbNames.length} databases.`);
+
+          } else if (showTablesMatch) {
+            if (!newCurrentDb) {
+              throw new Error("No database selected.");
+            }
+            const tableNames = Object.keys(tempDatabases[newCurrentDb].tablesSchemas);
+            lastResult = {
+              headers: [`Tables_in_${newCurrentDb} (${tableNames.length})`],
+              rows: tableNames.map(name => [name])
+            };
+            messages.push(`Showing ${tableNames.length} tables from ${newCurrentDb}.`);
+
+          } else if (createDbMatch) {
+            const dbName = createDbMatch[1];
+            const ifNotExists = createDbMatch[0].includes('if not exists');
+            if (tempDatabases[dbName]) {
+              if (ifNotExists) {
+                const message = `Database '${dbName}' already exists, statement skipped.`;
+                messages.push(message);
+                lastResult = { headers: ["Status"], rows: [[message]] };
+                continue;
+              }
+              throw new Error(`Database '${dbName}' already exists.`);
+            }
+            tempDatabases[dbName] = { tablesData: {}, tablesSchemas: {} };
+            const message = `Database '${dbName}' created successfully.`;
+            messages.push(message);
+            lastResult = { headers: ["Status"], rows: [[message]] };
+
+          } else if (dropDbMatch) {
+            const dbName = dropDbMatch[1];
+            const ifExists = dropDbMatch[0].includes('if exists');
+            if (!tempDatabases[dbName]) {
+              if (ifExists) {
+                const message = `Database '${dbName}' does not exist, statement skipped.`;
+                messages.push(message);
+                lastResult = { headers: ["Status"], rows: [[message]] };
+                continue;
+              }
+              throw new Error(`Database '${dbName}' doesn't exist.`);
+            }
+            delete tempDatabases[dbName];
+            if (dbName === newCurrentDb) {
+              const remainingDbs = Object.keys(tempDatabases);
+              newCurrentDb = remainingDbs.length > 0 ? remainingDbs[0] : null;
+            }
+            const message = `Database '${dbName}' dropped successfully.`;
+            messages.push(message);
+            lastResult = { headers: ["Status"], rows: [[message]] };
+
+          } else if (useDbMatch) {
+            const dbName = useDbMatch[1];
+            if (!tempDatabases[dbName]) {
+              throw new Error(`Database '${dbName}' doesn't exist.`);
+            }
+            newCurrentDb = dbName;
+            const message = `Database changed to '${dbName}'.`;
+            messages.push(message);
+            lastResult = { headers: ["Status"], rows: [[message]] };
+
+          } else if (deleteMatch) {
+            if (!newCurrentDb) throw new Error("No database selected");
             const tableName = deleteMatch[1];
-            const tableData = tempTablesData[tableName];
+            const tableData = tempDatabases[newCurrentDb].tablesData[tableName];
             if (!tableData) {
               throw new Error(`Table '${tableName}' doesn't exist.`);
             }
@@ -236,10 +331,11 @@ export default function Home() {
             lastResult = { headers: ["Status"], rows: [[message]] };
 
           } else if (alterTableMatch) {
+            if (!newCurrentDb) throw new Error("No database selected");
             const tableName = alterTableMatch[1];
             const alterClause = alterTableMatch[2].trim();
         
-            if (!tempTablesSchemas[tableName]) {
+            if (!tempDatabases[newCurrentDb].tablesSchemas[tableName]) {
               throw new Error(`Table '${tableName}' doesn't exist.`);
             }
         
@@ -247,17 +343,17 @@ export default function Home() {
             const dropColumnMatch = alterClause.match(/^(?:drop\s+column|drop)\s+(["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)/i);
             const modifyColumnMatch = alterClause.match(/^(?:modify\s+column|modify|alter\s+column|alter)\s+(["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)\s+(.*)/i);
             const changeColumnMatch = alterClause.match(/^(?:change\s+column|change)\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s+(.*)/i);
-            const renameToMatch = alterClause.match(/^rename\s+to\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?/i);
+            const renameToMatch = alterClause.match(/^rename\s+(?:to|as)\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?/i);
 
             if (renameToMatch) {
               const newTableName = renameToMatch[1];
-              if (tempTablesData[newTableName]) {
+              if (tempDatabases[newCurrentDb].tablesData[newTableName]) {
                   throw new Error(`Table '${newTableName}' already exists.`);
               }
-              tempTablesData[newTableName] = tempTablesData[tableName];
-              delete tempTablesData[tableName];
-              tempTablesSchemas[newTableName] = tempTablesSchemas[tableName];
-              delete tempTablesSchemas[tableName];
+              tempDatabases[newCurrentDb].tablesData[newTableName] = tempDatabases[newCurrentDb].tablesData[tableName];
+              delete tempDatabases[newCurrentDb].tablesData[tableName];
+              tempDatabases[newCurrentDb].tablesSchemas[newTableName] = tempDatabases[newCurrentDb].tablesSchemas[tableName];
+              delete tempDatabases[newCurrentDb].tablesSchemas[tableName];
               const message = `Table '${tableName}' renamed to '${newTableName}'.`;
               messages.push(message);
               lastResult = { headers: ["Status"], rows: [[message]] };
@@ -265,7 +361,7 @@ export default function Home() {
             } else if (addColumnMatch) {
               const columnName = addColumnMatch[2].replace(/["`]/g, '');
               const columnDefinition = addColumnMatch[3];
-              const tableSchema = tempTablesSchemas[tableName];
+              const tableSchema = tempDatabases[newCurrentDb].tablesSchemas[tableName];
 
               if (tableSchema.rows.some(r => r[0].toLowerCase() === columnName.toLowerCase())) {
                 throw new Error(`Column '${columnName}' already exists in table '${tableName}'.`);
@@ -280,8 +376,8 @@ export default function Home() {
               const rest = restStr.trim();
               const lowerRest = rest.toLowerCase();
 
-              const defaultMatch = rest.match(/default\s+((?:'(?:[^']|'')*'|"(?:[^"]|"")*"|[^ ,]+))/i);
-              let defaultValue = "NULL";
+              const defaultMatch = rest.match(/default\s+((?:'(?:[^']|'')*'|"(?:[^"]|"")*"|current_timestamp(?:\(\))?|[^ ,]+))/i);
+              let defaultValue: string|number = "NULL";
               if (defaultMatch) {
                   defaultValue = defaultMatch[1];
                   if ((defaultValue.startsWith("'") && defaultValue.endsWith("'"))) {
@@ -293,7 +389,7 @@ export default function Home() {
 
               tableSchema.rows.push([columnName, newType.trim().toUpperCase(), lowerRest.includes('not null') ? 'NO' : 'YES', '', defaultValue, '']);
         
-              const tableData = tempTablesData[tableName];
+              const tableData = tempDatabases[newCurrentDb].tablesData[tableName];
               tableData.headers.push(columnName);
               const valueForExistingRows = lowerRest.includes('not null') ? defaultValue : 'NULL';
               tableData.rows.forEach(row => row.push(valueForExistingRows === 'NULL' ? "NULL" : valueForExistingRows));
@@ -304,8 +400,8 @@ export default function Home() {
 
             } else if (dropColumnMatch) {
               const columnName = dropColumnMatch[2].replace(/["`]/g, '');
-              const tableSchema = tempTablesSchemas[tableName];
-              const tableData = tempTablesData[tableName];
+              const tableSchema = tempDatabases[newCurrentDb].tablesSchemas[tableName];
+              const tableData = tempDatabases[newCurrentDb].tablesData[tableName];
         
               const columnIndex = tableData.headers.findIndex(h => h.toLowerCase() === columnName.toLowerCase());
               if (columnIndex === -1) {
@@ -324,7 +420,7 @@ export default function Home() {
             } else if (modifyColumnMatch) {
               const columnName = modifyColumnMatch[2].replace(/["`]/g, '');
               const newDefinition = modifyColumnMatch[3];
-              const tableSchema = tempTablesSchemas[tableName];
+              const tableSchema = tempDatabases[newCurrentDb].tablesSchemas[tableName];
         
               const columnSchemaRow = tableSchema.rows.find(row => row[0].toLowerCase() === columnName.toLowerCase());
               if (!columnSchemaRow) {
@@ -340,8 +436,8 @@ export default function Home() {
               const rest = restStr.trim();
               const lowerRest = rest.toLowerCase();
 
-              const defaultMatch = rest.match(/default\s+((?:'(?:[^']|'')*'|"(?:[^"]|"")*"|[^ ,]+))/i);
-              let defaultValue = "NULL";
+              const defaultMatch = rest.match(/default\s+((?:'(?:[^']|'')*'|"(?:[^"]|"")*"|current_timestamp(?:\(\))?|[^ ,]+))/i);
+              let defaultValue: string|number = "NULL";
               if (defaultMatch) {
                   defaultValue = defaultMatch[1];
                   if ((defaultValue.startsWith("'") && defaultValue.endsWith("'"))) {
@@ -364,8 +460,8 @@ export default function Home() {
               const newColumnName = changeColumnMatch[2].replace(/["`]/g, '');
               const newDefinition = changeColumnMatch[3];
 
-              const tableSchema = tempTablesSchemas[tableName];
-              const tableData = tempTablesData[tableName];
+              const tableSchema = tempDatabases[newCurrentDb].tablesSchemas[tableName];
+              const tableData = tempDatabases[newCurrentDb].tablesData[tableName];
 
               if (tableSchema.rows.some(r => r[0].toLowerCase() === newColumnName.toLowerCase() && r[0].toLowerCase() !== oldColumnName.toLowerCase())) {
                   throw new Error(`Column '${newColumnName}' already exists in table '${tableName}'.`);
@@ -391,8 +487,8 @@ export default function Home() {
               const rest = restStr.trim();
               const lowerRest = rest.toLowerCase();
 
-              const defaultMatch = rest.match(/default\s+((?:'(?:[^']|'')*'|"(?:[^"]|"")*"|[^ ,]+))/i);
-              let defaultValue = "NULL";
+              const defaultMatch = rest.match(/default\s+((?:'(?:[^']|'')*'|"(?:[^"]|"")*"|current_timestamp(?:\(\))?|[^ ,]+))/i);
+              let defaultValue: string|number = "NULL";
               if (defaultMatch) {
                   defaultValue = defaultMatch[1];
                   if ((defaultValue.startsWith("'") && defaultValue.endsWith("'"))) {
@@ -415,51 +511,62 @@ export default function Home() {
               throw new Error(`Unsupported ALTER TABLE clause: ${alterClause}`);
             }
           } else if (dropTableMatch) {
+            if (!newCurrentDb) throw new Error("No database selected");
             const tableName = dropTableMatch[1];
-            if (!(tableName in tempTablesSchemas)) {
+            const ifExists = dropTableMatch[0].includes('if exists');
+            if (!(tableName in tempDatabases[newCurrentDb].tablesSchemas)) {
+              if (ifExists) {
+                  const message = `Table '${tableName}' does not exist, statement skipped.`;
+                  messages.push(message);
+                  lastResult = { headers: ["Status"], rows: [[message]] };
+                  continue;
+              }
               throw new Error(`Table '${tableName}' doesn't exist.`);
             }
-            delete tempTablesSchemas[tableName];
-            delete tempTablesData[tableName];
+            delete tempDatabases[newCurrentDb].tablesSchemas[tableName];
+            delete tempDatabases[newCurrentDb].tablesData[tableName];
             
             const message = `Table '${tableName}' dropped successfully.`;
             messages.push(message);
             lastResult = { headers: ["Status"], rows: [[message]] };
           
           } else if (truncateTableMatch) {
+              if (!newCurrentDb) throw new Error("No database selected");
               const tableName = truncateTableMatch[1];
-              if (!tempTablesData[tableName]) {
+              if (!tempDatabases[newCurrentDb].tablesData[tableName]) {
                   throw new Error(`Table '${tableName}' doesn't exist.`);
               }
-              const rowCount = tempTablesData[tableName].rows.length;
-              tempTablesData[tableName].rows = [];
+              const rowCount = tempDatabases[newCurrentDb].tablesData[tableName].rows.length;
+              tempDatabases[newCurrentDb].tablesData[tableName].rows = [];
               const message = `Table '${tableName}' truncated. ${rowCount} rows deleted.`;
               messages.push(message);
               lastResult = { headers: ["Status"], rows: [[message]] };
 
           } else if (renameTableMatch) {
+            if (!newCurrentDb) throw new Error("No database selected");
             const oldTableName = renameTableMatch[1];
             const newTableName = renameTableMatch[2];
-            if (!tempTablesData[oldTableName]) {
+            if (!tempDatabases[newCurrentDb].tablesData[oldTableName]) {
                 throw new Error(`Table '${oldTableName}' doesn't exist.`);
             }
-            if (tempTablesData[newTableName]) {
+            if (tempDatabases[newCurrentDb].tablesData[newTableName]) {
                 throw new Error(`Table '${newTableName}' already exists.`);
             }
             
-            tempTablesData[newTableName] = tempTablesData[oldTableName];
-            delete tempTablesData[oldTableName];
+            tempDatabases[newCurrentDb].tablesData[newTableName] = tempDatabases[newCurrentDb].tablesData[oldTableName];
+            delete tempDatabases[newCurrentDb].tablesData[oldTableName];
             
-            tempTablesSchemas[newTableName] = tempTablesSchemas[oldTableName];
-            delete tempTablesSchemas[oldTableName];
+            tempDatabases[newCurrentDb].tablesSchemas[newTableName] = tempDatabases[newCurrentDb].tablesSchemas[oldTableName];
+            delete tempDatabases[newCurrentDb].tablesSchemas[oldTableName];
             
             const message = `Table '${oldTableName}' renamed to '${newTableName}'.`;
             messages.push(message);
             lastResult = { headers: ["Status"], rows: [[message]] };
 
           } else if (updateMatch) {
+            if (!newCurrentDb) throw new Error("No database selected");
             const tableName = updateMatch[1];
-            const tableData = tempTablesData[tableName];
+            const tableData = tempDatabases[newCurrentDb].tablesData[tableName];
             if (!tableData) {
               throw new Error(`Table '${tableName}' doesn't exist.`);
             }
@@ -506,8 +613,16 @@ export default function Home() {
             lastResult = { headers: ["Status"], rows: [[message]] };
 
           } else if (createTableMatch) {
+            if (!newCurrentDb) throw new Error("No database selected");
             const tableName = createTableMatch[1];
-            if (tableName in tempTablesSchemas) {
+            const ifNotExists = createTableMatch[0].includes('if not exists');
+            if (tableName in tempDatabases[newCurrentDb].tablesSchemas) {
+               if (ifNotExists) {
+                  const message = `Table '${tableName}' already exists, statement skipped.`;
+                  messages.push(message);
+                  lastResult = { headers: ["Status"], rows: [[message]] };
+                  continue;
+               }
               throw new Error(`Table '${tableName}' already exists.`);
             }
             const columnsPart = createTableMatch[2];
@@ -539,8 +654,8 @@ export default function Home() {
               const rest = restStr.trim();
               const lowerRest = rest.toLowerCase();
 
-              const defaultMatch = rest.match(/default\s+((?:'(?:[^']|'')*'|"(?:[^"]|"")*"|[^ ,]+))/i);
-              let defaultValue = "NULL";
+              const defaultMatch = rest.match(/default\s+((?:'(?:[^']|'')*'|"(?:[^"]|"")*"|current_timestamp(?:\(\))?|[^ ,]+))/i);
+              let defaultValue: string|number = "NULL";
               if (defaultMatch) {
                   defaultValue = defaultMatch[1];
                   if ((defaultValue.startsWith("'") && defaultValue.endsWith("'"))) {
@@ -554,21 +669,25 @@ export default function Home() {
                   Field: name.replace(/["`]/g, ''),
                   Type: type.trim().toUpperCase(),
                   Null: lowerRest.includes('not null') ? 'NO' : 'YES',
-                  Key: lowerRest.includes('primary key') ? 'PRI' : (lowerRest.includes('unique key') || lowerRest.includes('unique')) ? 'UNI' : '',
+                  Key: '',
                   Default: defaultValue,
                   Extra: lowerRest.includes('auto_increment') ? 'auto_increment' : ''
               };
             });
 
             tableConstraints.forEach(constraint => {
-              const pkMatch = constraint.match(/(?:primary\s+key|unique\s+key|unique)\s*\((.+?)\)/i);
+              const pkMatch = constraint.match(/(?:primary\s+key|unique(?:\s+key)?)\s*\((.+?)\)/i);
               if (pkMatch) {
                   const keyType = constraint.toLowerCase().includes('primary') ? 'PRI' : 'UNI';
                   const colNames = pkMatch[1].split(',').map(s => s.trim().replace(/["`]/g, ''));
                   colNames.forEach(colName => {
                       const colSchema = newSchemaRowsData.find(r => r.Field.toLowerCase() === colName.toLowerCase());
                       if (colSchema) {
-                          colSchema.Key = keyType;
+                          if (colSchema.Key && colSchema.Key !== keyType) {
+                            // Don't downgrade PRI to UNI
+                          } else {
+                            colSchema.Key = keyType;
+                          }
                           if (keyType === 'PRI') {
                               colSchema.Null = 'NO';
                           }
@@ -577,20 +696,33 @@ export default function Home() {
               }
             });
 
+            newSchemaRowsData.forEach(col => {
+              const colStr = columnDefs.find(def => def.toLowerCase().startsWith(col.Field.toLowerCase()));
+              if (colStr && colStr.toLowerCase().includes('primary key')) {
+                  col.Key = 'PRI';
+                  col.Null = 'NO';
+              }
+               if (colStr && colStr.toLowerCase().match(/unique(?:\s+key)?/)) {
+                  if (!col.Key) col.Key = 'UNI';
+              }
+            });
+
+
             const newSchemaHeaders = ["Field", "Type", "Null", "Key", "Default", "Extra"];
             const newSchemaRows = newSchemaRowsData.map(r => [r.Field, r.Type, r.Null, r.Key, r.Default, r.Extra]);
             const newTableHeaders = newSchemaRowsData.map(r => r.Field);
             
-            tempTablesSchemas[tableName] = { headers: newSchemaHeaders, rows: newSchemaRows };
-            tempTablesData[tableName] = { headers: newTableHeaders, rows: [] };
+            tempDatabases[newCurrentDb].tablesSchemas[tableName] = { headers: newSchemaHeaders, rows: newSchemaRows };
+            tempDatabases[newCurrentDb].tablesData[tableName] = { headers: newTableHeaders, rows: [] };
 
             const message = `Table '${tableName}' created successfully.`;
             messages.push(message);
             lastResult = { headers: ["Status"], rows: [[message]] };
 
           } else if (insertSetMatch) {
+            if (!newCurrentDb) throw new Error("No database selected");
             const tableName = insertSetMatch[1];
-            const tableData = tempTablesData[tableName];
+            const tableData = tempDatabases[newCurrentDb].tablesData[tableName];
             if (!tableData) {
                 throw new Error(`Table '${tableName}' doesn't exist.`);
             }
@@ -624,8 +756,9 @@ export default function Home() {
             lastResult = { headers: ["Status"], rows: [[message]] };
 
           } else if (insertMatch) {
+              if (!newCurrentDb) throw new Error("No database selected");
               const tableName = insertMatch[1]
-              const tableData = tempTablesData[tableName]
+              const tableData = tempDatabases[newCurrentDb].tablesData[tableName]
               if (!tableData) {
                 throw new Error(`Table '${tableName}' doesn't exist.`)
               }
@@ -702,22 +835,24 @@ export default function Home() {
               lastResult = { headers: ["Status"], rows: [[message]] }
 
           } else if (describeMatch) {
+            if (!newCurrentDb) throw new Error("No database selected");
             const tableName = describeMatch[1]
-            if (tableName in tempTablesSchemas) {
-              lastResult = tempTablesSchemas[tableName]
+            if (tableName in tempDatabases[newCurrentDb].tablesSchemas) {
+              lastResult = tempDatabases[newCurrentDb].tablesSchemas[tableName]
               messages.push(`DESCRIBE on table '${tableName}' successful.`)
             } else {
               throw new Error(`Table '${tableName}' doesn't exist.`)
             }
           } else if (selectMatch) {
+            if (!newCurrentDb) throw new Error("No database selected");
             const columnsStr = selectMatch[1].trim()
             const tableName = selectMatch[2]
             const whereClause = selectMatch[3]
             const orderByClause = selectMatch[4];
             const limitClause = selectMatch[5];
             
-            if (tableName in tempTablesData) {
-              const tableData = tempTablesData[tableName]
+            if (tableName in tempDatabases[newCurrentDb].tablesData) {
+              const tableData = tempDatabases[newCurrentDb].tablesData[tableName]
               const filterRow = parseWhereClause(whereClause)
               
               let selectedRows = tableData.rows.filter(row => filterRow(row, tableData.headers));
@@ -777,14 +912,20 @@ export default function Home() {
             lastResult = { headers: ["Status"], rows: [[message]] }
           }
         }
-
-        setTablesSchemas(tempTablesSchemas)
-        setTablesData(tempTablesData)
+        
+        setDatabases(tempDatabases)
+        if (newCurrentDb !== currentDatabase) {
+          setCurrentDatabase(newCurrentDb);
+        }
         setResults(lastResult)
 
         try {
-          localStorage.setItem("schemax-tables-schemas", JSON.stringify(tempTablesSchemas))
-          localStorage.setItem("schemax-tables-data", JSON.stringify(tempTablesData))
+          localStorage.setItem("schemax-databases", JSON.stringify(tempDatabases))
+          if (newCurrentDb) {
+            localStorage.setItem("schemax-current-database", newCurrentDb)
+          } else {
+            localStorage.removeItem("schemax-current-database")
+          }
         } catch (e) {
           console.error("Failed to write to localStorage", e)
         }
@@ -813,6 +954,13 @@ export default function Home() {
     toast({ title: "History Cleared" })
   }
 
+  const databaseSidebarData = useMemo(() => {
+    return Object.entries(databases).reduce((acc, [dbName, dbContent]) => {
+        acc[dbName] = { tableNames: Object.keys(dbContent.tablesSchemas).sort() };
+        return acc;
+    }, {} as {[dbName: string]: {tableNames: string[]}})
+  }, [databases]);
+
   const commonQueryEditorProps = {
     query,
     setQuery,
@@ -839,7 +987,7 @@ export default function Home() {
         {/* Desktop Layout */}
         <ResizablePanelGroup direction="horizontal" className="h-full hidden md:flex">
           <ResizablePanel defaultSize={15} minSize={10}>
-            <DatabaseSidebar tableNames={Object.keys(tablesSchemas).sort()} />
+            <DatabaseSidebar databases={databaseSidebarData} currentDatabase={currentDatabase} />
           </ResizablePanel>
           <ResizableHandle withHandle />
           <ResizablePanel defaultSize={85}>
@@ -868,7 +1016,7 @@ export default function Home() {
             <Tabs defaultValue="editor" className="flex h-full flex-col">
                 <div className="flex-1 overflow-y-auto">
                     <TabsContent value="explorer" className="m-0 h-full">
-                        <DatabaseSidebar tableNames={Object.keys(tablesSchemas).sort()} />
+                        <DatabaseSidebar databases={databaseSidebarData} currentDatabase={currentDatabase} />
                     </TabsContent>
                     <TabsContent value="editor" className="m-0 h-full">
                         <QueryEditorPanel {...commonQueryEditorProps} />
@@ -900,7 +1048,3 @@ export default function Home() {
     </div>
   )
 }
-
-    
-
-    
