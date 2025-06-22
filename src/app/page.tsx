@@ -455,35 +455,83 @@ export default function Home() {
             lastResult = { headers: ["Status"], rows: [[message]] };
 
           } else if (createTableMatch) {
-            const tableName = createTableMatch[1]
+            const tableName = createTableMatch[1];
             if (tableName in tempTablesSchemas) {
-              throw new Error(`Table '${tableName}' already exists.`)
+              throw new Error(`Table '${tableName}' already exists.`);
             }
-            const columnsPart = createTableMatch[2]
-            const columns = columnsPart
-              .split(",")
-              .map((c) => {
-                const parts = c.trim().split(/\s+/)
-                if (!parts[0]) return null
-                return [parts[0].replace(/["`]/g, ''), parts.slice(1).join(" ").toUpperCase()]
-              })
-              .filter((c): c is [string, string] => c !== null)
+            const columnsPart = createTableMatch[2];
 
-            if (columns.length === 0 || columns.some(c => c.length < 2 || !c[0] || !c[1])) {
-              throw new Error("Invalid column definition in CREATE TABLE statement.")
+            // Separate column definitions from table constraints
+            const definitions: string[] = [];
+            let currentDef = '';
+            let parenDepth = 0;
+            for (const char of columnsPart) {
+                if (char === '(') parenDepth++;
+                if (char === ')') parenDepth--;
+                if (char === ',' && parenDepth === 0) {
+                    definitions.push(currentDef.trim());
+                    currentDef = '';
+                } else {
+                    currentDef += char;
+                }
             }
+            definitions.push(currentDef.trim());
 
-            const newSchemaHeaders = ["Field", "Type", "Null", "Key", "Default", "Extra"]
-            const newSchemaRows = columns.map(([name, type]) => [name, type, "YES", "", "NULL", ""])
-            const newTableHeaders = columns.map(([name]) => name)
+            const columnDefs = definitions.filter(d => d && !/^\s*(primary|constraint|foreign|unique|check|key)/i.test(d));
+            const tableConstraints = definitions.filter(d => d && /^\s*(primary|constraint|foreign|unique|check|key)/i.test(d));
+
+            const newSchemaRowsData = columnDefs.map(colStr => {
+              const match = colStr.match(/^(["`]?\w+["`]?)\s+([\w\(\d, \)]+)(.*)$/i);
+              if (!match) {
+                  throw new Error(`Invalid column definition: "${colStr}"`);
+              }
+              const [, name, type, restStr] = match;
+              const rest = restStr.trim().toLowerCase();
+
+              const defaultMatch = rest.match(/default\s+(.*?)(?:\s+(?:not null|primary key|unique|auto_increment|on update)|$)/i);
+              let defaultValue = defaultMatch ? defaultMatch[1].trim() : "NULL";
+              if (defaultValue.startsWith("'") && defaultValue.endsWith("'")) {
+                defaultValue = defaultValue.slice(1, -1);
+              }
+
+              return {
+                  Field: name.replace(/["`]/g, ''),
+                  Type: type.trim().toUpperCase(),
+                  Null: rest.includes('not null') ? 'NO' : 'YES',
+                  Key: rest.includes('primary key') ? 'PRI' : (rest.includes('unique key') || rest.includes('unique')) ? 'UNI' : '',
+                  Default: defaultValue,
+                  Extra: rest.includes('auto_increment') ? 'auto_increment' : ''
+              };
+            });
+
+            tableConstraints.forEach(constraint => {
+              const pkMatch = constraint.match(/(?:primary\s+key|unique\s+key|unique)\s*\((.+?)\)/i);
+              if (pkMatch) {
+                  const keyType = constraint.toLowerCase().includes('primary') ? 'PRI' : 'UNI';
+                  const colNames = pkMatch[1].split(',').map(s => s.trim().replace(/["`]/g, ''));
+                  colNames.forEach(colName => {
+                      const colSchema = newSchemaRowsData.find(r => r.Field.toLowerCase() === colName.toLowerCase());
+                      if (colSchema) {
+                          colSchema.Key = keyType;
+                          if (keyType === 'PRI') {
+                              colSchema.Null = 'NO';
+                          }
+                      }
+                  });
+              }
+            });
+
+            const newSchemaHeaders = ["Field", "Type", "Null", "Key", "Default", "Extra"];
+            const newSchemaRows = newSchemaRowsData.map(r => [r.Field, r.Type, r.Null, r.Key, r.Default, r.Extra]);
+            const newTableHeaders = newSchemaRowsData.map(r => r.Field);
             
-            tempTablesSchemas[tableName] = { headers: newSchemaHeaders, rows: newSchemaRows }
-            tempTablesData[tableName] = { headers: newTableHeaders, rows: [] }
+            tempTablesSchemas[tableName] = { headers: newSchemaHeaders, rows: newSchemaRows };
+            tempTablesData[tableName] = { headers: newTableHeaders, rows: [] };
 
-            const message = `Table '${tableName}' created successfully.`
-            messages.push(message)
-            lastResult = { headers: ["Status"], rows: [[message]] }
-          
+            const message = `Table '${tableName}' created successfully.`;
+            messages.push(message);
+            lastResult = { headers: ["Status"], rows: [[message]] };
+
           } else if (insertSetMatch) {
             const tableName = insertSetMatch[1];
             const tableData = tempTablesData[tableName];
@@ -772,7 +820,7 @@ export default function Home() {
                     <TabsContent value="results" className="m-0 h-full">
                          <ResultsPanel {...commonResultsPanelProps} />
                     </TabsContent>
-                    <TabsContent value="side" className="m-0 h-full">
+                    <TabsContent value="history" className="m-0 h-full">
                         <SidePanel {...commonSidePanelProps} />
                     </TabsContent>
                 </div>
@@ -786,7 +834,7 @@ export default function Home() {
                     <TabsTrigger value="results" className="h-full flex-col gap-1 rounded-none text-xs">
                         <Table /> Results
                     </TabsTrigger>
-                    <TabsTrigger value="side" className="h-full flex-col gap-1 rounded-none text-xs">
+                    <TabsTrigger value="history" className="h-full flex-col gap-1 rounded-none text-xs">
                         <History /> History
                     </TabsTrigger>
                 </TabsList>
@@ -796,5 +844,7 @@ export default function Home() {
     </div>
   )
 }
+
+    
 
     
