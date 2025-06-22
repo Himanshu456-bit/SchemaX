@@ -1,3 +1,4 @@
+
 "use client"
 
 import { useState, useEffect } from "react"
@@ -201,12 +202,15 @@ export default function Home() {
           const createTableMatch = lowerCaseQuery.match(/^create\s+table\s+(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)\s*\(([\s\S]+)\)/)
           const describeMatch = lowerCaseQuery.match(/^describe\s+(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)$/)
           const insertMatch = cleanedQuery.match(/^insert\s+into\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s*(?:\(([^)]+)\))?\s*values\s*([\s\S]*)/i)
-          const selectMatch = lowerCaseQuery.match(/^select\s+(.+?)\s+from\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?(?:\s+where\s+([\s\S]+))?$/)
+          const insertSetMatch = cleanedQuery.match(/^insert\s+into\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s+set\s+([\s\S]+)/i);
+          const selectMatch = lowerCaseQuery.match(/^select\s+(.+?)\s+from\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?(?:\s+where\s+(.+?))?(?:\s+order\s+by\s+(.+?))?(?:\s+limit\s+(\d+))?$/)
           const updateMatch = cleanedQuery.match(/^update\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s+set\s+([\s\S]+?)(?:\s+where\s+([\s\S]+))?$/i);
           const dropTableMatch = lowerCaseQuery.match(/^drop\s+table\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?$/);
           const deleteMatch = cleanedQuery.match(/^delete\s+from\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?(?:\s+where\s+([\s\S]+))?$/i);
           const alterTableMatch = cleanedQuery.match(/^alter\s+table\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s+(.*)$/i);
-          
+          const truncateTableMatch = lowerCaseQuery.match(/^truncate\s+table\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?$/);
+          const renameTableMatch = lowerCaseQuery.match(/^rename\s+table\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s+to\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?$/);
+
           if (deleteMatch) {
             const tableName = deleteMatch[1];
             const tableData = tempTablesData[tableName];
@@ -243,8 +247,22 @@ export default function Home() {
             const dropColumnMatch = alterClause.match(/^(?:drop\s+column|drop)\s+(["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)/i);
             const modifyColumnMatch = alterClause.match(/^(?:modify\s+column|modify|alter\s+column|alter)\s+(["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)\s+(.*)/i);
             const changeColumnMatch = alterClause.match(/^(?:change\s+column|change)\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s+(.*)/i);
+            const renameToMatch = alterClause.match(/^rename\s+to\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?/i);
 
-            if (addColumnMatch) {
+            if (renameToMatch) {
+              const newTableName = renameToMatch[1];
+              if (tempTablesData[newTableName]) {
+                  throw new Error(`Table '${newTableName}' already exists.`);
+              }
+              tempTablesData[newTableName] = tempTablesData[tableName];
+              delete tempTablesData[tableName];
+              tempTablesSchemas[newTableName] = tempTablesSchemas[tableName];
+              delete tempTablesSchemas[tableName];
+              const message = `Table '${tableName}' renamed to '${newTableName}'.`;
+              messages.push(message);
+              lastResult = { headers: ["Status"], rows: [[message]] };
+
+            } else if (addColumnMatch) {
               const columnName = addColumnMatch[2];
               const columnDefinition = addColumnMatch[3];
               const tableSchema = tempTablesSchemas[tableName];
@@ -356,6 +374,37 @@ export default function Home() {
             const message = `Table '${tableName}' dropped successfully.`;
             messages.push(message);
             lastResult = { headers: ["Status"], rows: [[message]] };
+          
+          } else if (truncateTableMatch) {
+              const tableName = truncateTableMatch[1];
+              if (!tempTablesData[tableName]) {
+                  throw new Error(`Table '${tableName}' doesn't exist.`);
+              }
+              const rowCount = tempTablesData[tableName].rows.length;
+              tempTablesData[tableName].rows = [];
+              const message = `Table '${tableName}' truncated. ${rowCount} rows deleted.`;
+              messages.push(message);
+              lastResult = { headers: ["Status"], rows: [[message]] };
+
+          } else if (renameTableMatch) {
+            const oldTableName = renameTableMatch[1];
+            const newTableName = renameTableMatch[2];
+            if (!tempTablesData[oldTableName]) {
+                throw new Error(`Table '${oldTableName}' doesn't exist.`);
+            }
+            if (tempTablesData[newTableName]) {
+                throw new Error(`Table '${newTableName}' already exists.`);
+            }
+            
+            tempTablesData[newTableName] = tempTablesData[oldTableName];
+            delete tempTablesData[oldTableName];
+            
+            tempTablesSchemas[newTableName] = tempTablesSchemas[oldTableName];
+            delete tempTablesSchemas[oldTableName];
+            
+            const message = `Table '${oldTableName}' renamed to '${newTableName}'.`;
+            messages.push(message);
+            lastResult = { headers: ["Status"], rows: [[message]] };
 
           } else if (updateMatch) {
             const tableName = updateMatch[1];
@@ -434,6 +483,42 @@ export default function Home() {
             const message = `Table '${tableName}' created successfully.`
             messages.push(message)
             lastResult = { headers: ["Status"], rows: [[message]] }
+          
+          } else if (insertSetMatch) {
+            const tableName = insertSetMatch[1];
+            const tableData = tempTablesData[tableName];
+            if (!tableData) {
+                throw new Error(`Table '${tableName}' doesn't exist.`);
+            }
+            const setClause = insertSetMatch[2];
+            const setPairs = setClause.split(',').map(pair => {
+                const [key, value] = pair.split('=').map(p => p.trim());
+                const cleanedKey = key.replace(/["`]/g, '');
+                let cleanedValue: string | number = value;
+                if ((value.startsWith("'") && value.endsWith("'")) || (value.startsWith('"') && value.endsWith('"'))) {
+                    cleanedValue = value.slice(1, -1);
+                } else {
+                    const num = Number(value);
+                    cleanedValue = isNaN(num) || value === '' ? value : num;
+                }
+                return { key: cleanedKey, value: cleanedValue };
+            });
+    
+            const newRow = new Array(tableData.headers.length).fill("NULL");
+            for (const pair of setPairs) {
+                const headerIndex = tableData.headers.findIndex(h => h.toLowerCase() === pair.key.toLowerCase());
+                if (headerIndex === -1) {
+                    throw new Error(`Unknown column '${pair.key}' in '${tableName}'.`);
+                }
+                newRow[headerIndex] = pair.value;
+            }
+            
+            tableData.rows.push(newRow);
+            
+            const message = `1 row(s) affected.`;
+            messages.push(message);
+            lastResult = { headers: ["Status"], rows: [[message]] };
+
           } else if (insertMatch) {
               const tableName = insertMatch[1]
               const tableData = tempTablesData[tableName]
@@ -524,6 +609,8 @@ export default function Home() {
             const columnsStr = selectMatch[1].trim()
             const tableName = selectMatch[2]
             const whereClause = selectMatch[3]
+            const orderByClause = selectMatch[4];
+            const limitClause = selectMatch[5];
             
             if (tableName in tempTablesData) {
               const tableData = tempTablesData[tableName]
@@ -531,7 +618,32 @@ export default function Home() {
               
               let selectedRows = tableData.rows.filter(row => filterRow(row, tableData.headers));
 
-              if (columnsStr === '*') {
+              if (orderByClause) {
+                const [orderByCol, orderByDir = 'asc'] = orderByClause.trim().split(/\s+/);
+                const colIndex = tableData.headers.findIndex(h => h.toLowerCase() === orderByCol.toLowerCase().replace(/["`]/g, ''));
+                if (colIndex === -1) {
+                    throw new Error(`Unknown column '${orderByCol}' in ORDER BY clause.`);
+                }
+                selectedRows.sort((a, b) => {
+                    const valA = a[colIndex];
+                    const valB = b[colIndex];
+                    let comparison = 0;
+                    if (valA > valB) {
+                        comparison = 1;
+                    } else if (valA < valB) {
+                        comparison = -1;
+                    }
+                    return orderByDir.toLowerCase() === 'desc' ? comparison * -1 : comparison;
+                });
+              }
+
+              if (limitClause) {
+                  selectedRows = selectedRows.slice(0, parseInt(limitClause, 10));
+              }
+
+              if (columnsStr.toLowerCase() === 'count(*)') {
+                lastResult = { headers: ['COUNT(*)'], rows: [[selectedRows.length]] };
+              } else if (columnsStr === '*') {
                   lastResult = { headers: [...tableData.headers], rows: selectedRows };
               } else {
                   const selectedColumns = columnsStr.split(',').map(c => c.trim().replace(/["`]/g, ''));
@@ -684,3 +796,5 @@ export default function Home() {
     </div>
   )
 }
+
+    
