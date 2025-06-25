@@ -20,6 +20,9 @@ export function Header() {
             <Icons.logo className="h-6 w-6 text-primary animate-spin-slow" />
             <h1 className="text-xl font-bold font-headline">SchemaX</h1>
           </div>
+        </div>
+
+        <div className="ml-auto flex items-center gap-4">
           <Menubar>
             <MenubarMenu>
               <MenubarTrigger className="font-headline font-bold" onClick={() => router.push('/')}>
@@ -32,9 +35,6 @@ export function Header() {
               </MenubarTrigger>
             </MenubarMenu>
           </Menubar>
-        </div>
-
-        <div className="ml-auto">
           <ThemeToggle />
         </div>
       </div>
