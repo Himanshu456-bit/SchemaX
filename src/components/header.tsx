@@ -23,12 +23,12 @@ export function Header() {
         <div className="mx-auto">
           <Menubar>
             <MenubarMenu>
-              <MenubarTrigger className="font-headline" onClick={() => router.push('/')}>
+              <MenubarTrigger className="font-headline font-bold" onClick={() => router.push('/')}>
                 Home
               </MenubarTrigger>
             </MenubarMenu>
             <MenubarMenu>
-              <MenubarTrigger className="font-headline" onClick={() => router.push('/about')}>
+              <MenubarTrigger className="font-headline font-bold" onClick={() => router.push('/about')}>
                 About
               </MenubarTrigger>
             </MenubarMenu>
