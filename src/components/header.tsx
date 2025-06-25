@@ -1,3 +1,5 @@
+'use client'
+
 import { Icons } from "@/components/icons"
 import { ThemeToggle } from "@/components/theme-toggle"
 import {
@@ -5,59 +7,37 @@ import {
   MenubarContent,
   MenubarItem,
   MenubarMenu,
-  MenubarSeparator,
   MenubarTrigger,
 } from "@/components/ui/menubar"
+import { useRouter } from 'next/navigation'
 
 export function Header() {
+  const router = useRouter()
+  
   return (
     <header className="border-b">
-      <div className="container flex h-16 items-center justify-between">
-        <div className="flex items-center gap-4">
-          <div className="flex items-center gap-2">
-            <Icons.logo className="h-6 w-6 text-primary animate-spin-slow" />
-            <h1 className="text-xl font-bold font-headline">SchemaX</h1>
-          </div>
+      <div className="container flex h-16 items-center">
+        <div className="flex items-center gap-2">
+          <Icons.logo className="h-6 w-6 text-primary animate-spin-slow" />
+          <h1 className="text-xl font-bold font-headline">SchemaX</h1>
+        </div>
+        
+        <div className="mx-auto">
           <Menubar>
             <MenubarMenu>
-              <MenubarTrigger>File</MenubarTrigger>
+              <MenubarTrigger>About</MenubarTrigger>
               <MenubarContent>
-                <MenubarItem>New Query Tab</MenubarItem>
-                <MenubarItem>Open File...</MenubarItem>
-                <MenubarSeparator />
-                <MenubarItem>Save Query</MenubarItem>
-                <MenubarSeparator />
-                <MenubarItem>Exit</MenubarItem>
-              </MenubarContent>
-            </MenubarMenu>
-            <MenubarMenu>
-              <MenubarTrigger>Edit</MenubarTrigger>
-              <MenubarContent>
-                <MenubarItem>Undo</MenubarItem>
-                <MenubarItem>Redo</MenubarItem>
-                <MenubarSeparator />
-                <MenubarItem>Cut</MenubarItem>
-                <MenubarItem>Copy</MenubarItem>
-                <MenubarItem>Paste</MenubarItem>
-              </MenubarContent>
-            </MenubarMenu>
-            <MenubarMenu>
-              <MenubarTrigger>View</MenubarTrigger>
-              <MenubarContent>
-                <MenubarItem>Toggle Sidebar</MenubarItem>
-                <MenubarItem>Toggle Panels</MenubarItem>
-              </MenubarContent>
-            </MenubarMenu>
-            <MenubarMenu>
-              <MenubarTrigger>Help</MenubarTrigger>
-              <MenubarContent>
-                <MenubarItem>Documentation</MenubarItem>
-                <MenubarItem>About SchemaX</MenubarItem>
+                <MenubarItem onClick={() => router.push('/about')}>
+                  About SchemaX
+                </MenubarItem>
               </MenubarContent>
             </MenubarMenu>
           </Menubar>
         </div>
-        <ThemeToggle />
+
+        <div className="ml-auto">
+          <ThemeToggle />
+        </div>
       </div>
     </header>
   )
