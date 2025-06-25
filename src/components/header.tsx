@@ -4,8 +4,6 @@ import { Icons } from "@/components/icons"
 import { ThemeToggle } from "@/components/theme-toggle"
 import {
   Menubar,
-  MenubarContent,
-  MenubarItem,
   MenubarMenu,
   MenubarTrigger,
 } from "@/components/ui/menubar"
@@ -30,12 +28,9 @@ export function Header() {
               </MenubarTrigger>
             </MenubarMenu>
             <MenubarMenu>
-              <MenubarTrigger>About</MenubarTrigger>
-              <MenubarContent>
-                <MenubarItem onClick={() => router.push('/about')}>
-                  About SchemaX
-                </MenubarItem>
-              </MenubarContent>
+              <MenubarTrigger onClick={() => router.push('/about')}>
+                About
+              </MenubarTrigger>
             </MenubarMenu>
           </Menubar>
         </div>
