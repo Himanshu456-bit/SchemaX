@@ -26,7 +26,7 @@ export function DatabaseSidebar({ databases, currentDatabase }: DatabaseSidebarP
       <div className="p-2 flex items-center justify-between border-b">
         <h2 className="text-lg font-semibold px-2 font-headline flex items-center gap-2">
           <Database className="h-5 w-5 text-primary" />
-          <span>Explorer</span>
+          <span>Navigator</span>
         </h2>
       </div>
       <div className="flex-1 p-2">

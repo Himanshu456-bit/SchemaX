@@ -1093,7 +1093,7 @@ export default function Home() {
         <div className="flex h-full flex-col md:hidden">
             <Tabs defaultValue="editor" className="flex h-full flex-col">
                 <div className="flex-1 overflow-y-auto">
-                    <TabsContent value="explorer" className="m-0 h-full">
+                    <TabsContent value="navigator" className="m-0 h-full">
                         <DatabaseSidebar databases={databaseSidebarData} currentDatabase={currentDatabase} />
                     </TabsContent>
                     <TabsContent value="editor" className="m-0 h-full">
@@ -1107,8 +1107,8 @@ export default function Home() {
                     </TabsContent>
                 </div>
                 <TabsList className="grid h-16 w-full grid-cols-4 rounded-none border-t">
-                    <TabsTrigger value="explorer" className="h-full flex-col gap-1 rounded-none text-xs">
-                        <Database /> Explorer
+                    <TabsTrigger value="navigator" className="h-full flex-col gap-1 rounded-none text-xs">
+                        <Database /> Navigator
                     </TabsTrigger>
                     <TabsTrigger value="editor" className="h-full flex-col gap-1 rounded-none text-xs">
                         <Terminal /> Editor
