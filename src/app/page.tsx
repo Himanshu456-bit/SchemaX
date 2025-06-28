@@ -299,7 +299,7 @@ export default function Home() {
           const lowerCaseQuery = cleanedQuery.toLowerCase()
 
           const createTableMatch = lowerCaseQuery.match(/^create\s+table\s+(?:if\s+not\s+exists\s+)?(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)\s*\(([\s\S]+)\)/);
-          const describeMatch = lowerCaseQuery.match(/^(?:describe|desc)\s+(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)$/);
+          const describeMatch = lowerCaseQuery.match(/^(?:describe|desc)\s+(?:table\s+)?(?:["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?)$/);
           const insertMatch = cleanedQuery.match(/^insert\s+into\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s*(?:\(([^)]+)\))?\s*values\s*([\s\S]*)/i)
           const insertSetMatch = cleanedQuery.match(/^insert\s+into\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?\s+set\s+([\s\S]+)/i);
           const selectMatch = lowerCaseQuery.match(/^select\s+(.+?)\s+from\s+["`]?([a-zA-Z_][a-zA-Z0-9_]*)["`]?(?:\s+where\s+(.+?))?(?:\s+order\s+by\s+(.+?))?(?:\s+limit\s+(\d+))?$/)
