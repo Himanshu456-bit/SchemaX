@@ -445,7 +445,7 @@ export default function Home() {
                 throw new Error(`Column '${columnName}' already exists in table '${tableName}'.`);
               }
               
-              const newDefMatch = columnDefinition.trim().match(/^([\w\(\d, \)]+)(.*)$/s);
+              const newDefMatch = columnDefinition.trim().match(/^([a-zA-Z_][a-zA-Z0-9_]*(?:\(\s*\d+(?:\s*,\s*\d+)?\s*\))?)(.*)$/s);
               if (!newDefMatch) {
                 throw new Error(`Invalid column definition for add: "${columnDefinition}"`);
               }
@@ -505,7 +505,7 @@ export default function Home() {
                 throw new Error(`Column '${columnName}' does not exist in table '${tableName}'.`);
               }
 
-              const newDefMatch = newDefinition.trim().match(/^([\w\(\d, \)]+)(.*)$/s);
+              const newDefMatch = newDefinition.trim().match(/^([a-zA-Z_][a-zA-Z0-9_]*(?:\(\s*\d+(?:\s*,\s*\d+)?\s*\))?)(.*)$/s);
               if (!newDefMatch) {
                 throw new Error(`Invalid column definition for modify: "${newDefinition}"`);
               }
@@ -556,7 +556,7 @@ export default function Home() {
                   throw new Error(`Column schema for '${oldColumnName}' not found.`);
               }
               
-              const newDefMatch = newDefinition.trim().match(/^([\w\(\d, \)]+)(.*)$/s);
+              const newDefMatch = newDefinition.trim().match(/^([a-zA-Z_][a-zA-Z0-9_]*(?:\(\s*\d+(?:\s*,\s*\d+)?\s*\))?)(.*)$/s);
               if (!newDefMatch) {
                 throw new Error(`Invalid column definition for change: "${newDefinition}"`);
               }
@@ -724,7 +724,7 @@ export default function Home() {
             const tableConstraints = definitions.filter(d => d && /^\s*(primary|constraint|foreign|unique|check|key)/i.test(d));
 
             const newSchemaRowsData = columnDefs.map(colStr => {
-              const match = colStr.match(/^(["`]?\w+["`]?)\s+([\w\(\d, \)]+)(.*)$/i);
+              const match = colStr.match(/^(["`]?\w+["`]?)\s+([a-zA-Z_][a-zA-Z0-9_]*(?:\(\s*\d+(?:\s*,\s*\d+)?\s*\))?)(.*)$/i);
               if (!match) {
                   throw new Error(`Invalid column definition: "${colStr}"`);
               }
