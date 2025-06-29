@@ -35,7 +35,6 @@ export function QueryEditorPanel({ query, setQuery, onExecute, isLoading }: Quer
             value={query}
             onChange={(e) => setQuery(e.target.value)}
             className="h-full resize-none font-code text-base transition-colors focus:border-transparent focus-visible:ring-0 focus-visible:ring-offset-0"
-            placeholder="-- Write your SQL query here, e.g., SELECT * FROM users;"
           />
           <Button variant="ghost" size="sm" onClick={() => setQuery("")} className="absolute bottom-3 right-3 z-20 h-8 w-8 p-0 opacity-50 hover:opacity-100">
             <Trash2 className="h-4 w-4" />
