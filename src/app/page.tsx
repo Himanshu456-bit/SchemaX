@@ -993,19 +993,19 @@ export default function Home() {
           <ResizablePanel defaultSize={85}>
             <ResizablePanelGroup direction="horizontal" className="h-full">
               <ResizablePanel defaultSize={50} minSize={25}>
-                <QueryEditorPanel {...commonQueryEditorProps} />
-              </ResizablePanel>
-              <ResizableHandle withHandle />
-              <ResizablePanel defaultSize={50} minSize={25}>
                 <ResizablePanelGroup direction="vertical">
                   <ResizablePanel defaultSize={60} minSize={20}>
-                    <ResultsPanel {...commonResultsPanelProps} />
+                    <QueryEditorPanel {...commonQueryEditorProps} />
                   </ResizablePanel>
                   <ResizableHandle withHandle />
                   <ResizablePanel defaultSize={40} minSize={20}>
                     <SidePanel {...commonSidePanelProps} />
                   </ResizablePanel>
                 </ResizablePanelGroup>
+              </ResizablePanel>
+              <ResizableHandle withHandle />
+              <ResizablePanel defaultSize={50} minSize={25}>
+                <ResultsPanel {...commonResultsPanelProps} />
               </ResizablePanel>
             </ResizablePanelGroup>
           </ResizablePanel>
