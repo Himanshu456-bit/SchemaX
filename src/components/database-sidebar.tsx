@@ -40,16 +40,16 @@ export function DatabaseSidebar({ databases, currentDatabase }: DatabaseSidebarP
                     <span>{dbName}</span>
                   </div>
                 </AccordionTrigger>
-                <AccordionContent className="pl-4 pt-1">
+                <AccordionContent className="pt-1">
                   <Accordion type="single" collapsible defaultValue="tables" className="w-full">
                     <AccordionItem value="tables" className="border-b-0">
                       <AccordionTrigger className="py-2 hover:no-underline font-normal">
-                        <div className="flex items-center gap-2">
+                        <div className="flex items-center gap-2 pl-4">
                           <Folder className="h-4 w-4" />
                           <span>Tables ({databases[dbName].tableNames.length})</span>
                         </div>
                       </AccordionTrigger>
-                      <AccordionContent className="pl-6 space-y-1 pt-2">
+                      <AccordionContent className="pl-10 space-y-1 pt-2">
                         {databases[dbName].tableNames.map((table) => (
                           <div key={table} className="flex items-center gap-2 text-sm text-muted-foreground hover:text-foreground cursor-pointer p-1.5 rounded-md hover:bg-muted/80">
                             <Table className="h-4 w-4" />
