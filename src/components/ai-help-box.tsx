@@ -61,7 +61,7 @@ export function AIHelpBox({ onQuerySubmit, isLoading }: AIHelpBoxProps) {
                 type="submit"
                 size="icon"
                 disabled={isLoading}
-                className="bg-foreground text-accent hover:bg-foreground/90 dark:bg-accent dark:text-accent-foreground dark:hover:bg-accent/90"
+                className="bg-foreground text-accent-foreground hover:bg-foreground/90 dark:bg-foreground dark:text-background dark:hover:bg-foreground/90"
               >
                 {isLoading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
