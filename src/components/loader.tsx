@@ -41,9 +41,14 @@ export function Loader({ progress, launching, fadingOut }: LoaderProps) {
 
       {/* Central Content */}
       <div className="z-10 w-80 space-y-8 text-center animate-fadeIn" style={{ animationDelay: '0.5s' }}>
-        <h2 className="text-4xl font-bold font-headline tracking-widest text-primary animate-title-glow">
+        <div
+          data-text="SchemaX"
+          className="relative text-4xl font-bold font-headline tracking-widest text-primary animate-title-glow 
+                     before:content-[attr(data-text)] before:absolute before:inset-0 before:text-destructive before:animate-glitch
+                     after:content-[attr(data-text)] after:absolute after:inset-0 after:text-primary after:animate-glitch-skew after:opacity-70"
+        >
           SchemaX
-        </h2>
+        </div>
         
         <div className="relative pt-4">
           <Progress value={progress} className="h-1 bg-primary/20" />
