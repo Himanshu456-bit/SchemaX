@@ -38,6 +38,8 @@ const initialDatabases: DatabaseStructure = {
 
 export default function Home() {
   const [isAppLoading, setIsAppLoading] = useState<boolean>(true)
+  const [loadingProgress, setLoadingProgress] = useState(0)
+  const [isLaunching, setIsLaunching] = useState(false)
   const [query, setQuery] = useState<string>(initialQuery)
   const [results, setResults] = useState<QueryResult | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -48,6 +50,27 @@ export default function Home() {
   const [mobileView, setMobileView] = useState<'editor' | 'results'>('editor')
   const { toast } = useToast()
   const queryEditorRef = useRef<HTMLTextAreaElement>(null)
+
+  useEffect(() => {
+    const progressInterval = setInterval(() => {
+      setLoadingProgress(prev => {
+        const newProgress = prev + 2;
+        if (newProgress >= 100) {
+          clearInterval(progressInterval);
+          setLoadingProgress(100);
+          setIsLaunching(true);
+          // Wait for launch animation (1.5s) then unmount loader
+          setTimeout(() => {
+            setIsAppLoading(false);
+          }, 1500);
+          return 100;
+        }
+        return newProgress;
+      });
+    }, 50); // ~2.5s to load
+
+    return () => clearInterval(progressInterval);
+  }, []);
 
   useEffect(() => {
     try {
@@ -74,12 +97,6 @@ export default function Home() {
       console.error("Failed to read from localStorage", e)
       toast({ variant: "destructive", title: "Could not load saved data" })
     }
-    
-    const timer = setTimeout(() => {
-        setIsAppLoading(false);
-    }, 1500);
-
-    return () => clearTimeout(timer);
   }, [toast])
 
   const updateHistory = (newQuery: string) => {
@@ -1004,7 +1021,7 @@ export default function Home() {
   }
 
   if (isAppLoading) {
-    return <Loader />;
+    return <Loader progress={loadingProgress} launching={isLaunching} />;
   }
 
   return (
