@@ -13,13 +13,6 @@ export function Loader({ progress, launching }: LoaderProps) {
         {/* Ground */}
         <div className={`absolute bottom-12 w-full h-0.5 bg-foreground/20 ${launching ? 'animate-shake' : ''}`} />
 
-        {/* Smoke clouds */}
-        <div className={`absolute bottom-0 w-24 h-24 transition-opacity duration-500 ${launching ? 'opacity-0' : 'opacity-100'}`}>
-            <div className="absolute inset-0 rounded-full bg-foreground/10 animate-smoke-idle-1" />
-            <div className="absolute inset-4 rounded-full bg-foreground/20 animate-smoke-idle-2" />
-            <div className="absolute -inset-2 rounded-full bg-foreground/10 animate-smoke-idle-3" />
-        </div>
-
         {/* Rocket */}
         <div className={`absolute bottom-12 ${launching ? 'animate-rocket-launch' : ''}`}>
             <Rocket className="w-12 h-24 text-primary -rotate-45" />

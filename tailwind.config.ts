@@ -90,11 +90,6 @@ export default {
           '20%': { transform: 'translateY(-2px)', opacity: '1' },
           '100%': { transform: 'translateY(-400px)', opacity: '0' },
         },
-        'smoke-idle': {
-            '0%': { transform: 'scale(0.8) translateY(0px)', opacity: '0.2' },
-            '50%': { transform: 'scale(1.1) translateY(-5px)', opacity: '0.5' },
-            '100%': { transform: 'scale(0.8) translateY(0px)', opacity: '0.2' },
-        },
         'shake': {
             '0%, 100%': { transform: 'translateX(0)' },
             '10%, 30%, 50%, 70%, 90%': { transform: 'translateX(-2px)' },
@@ -106,9 +101,6 @@ export default {
         'accordion-up': 'accordion-up 0.2s ease-out',
         'spin-slow': 'spin 10s linear infinite',
         'rocket-launch': 'rocket-launch 1.5s ease-in-out forwards',
-        'smoke-idle-1': 'smoke-idle 3s ease-in-out infinite',
-        'smoke-idle-2': 'smoke-idle 3s ease-in-out infinite 0.75s',
-        'smoke-idle-3': 'smoke-idle 3s ease-in-out infinite 1.5s',
         'shake': 'shake 0.4s cubic-bezier(.36,.07,.19,.97) 3',
       },
     },
