@@ -47,7 +47,6 @@ export default function Home() {
   const { toast } = useToast()
 
   useEffect(() => {
-    setQuery(initialQuery)
     try {
       const storedHistory = localStorage.getItem("schemax-history")
       if (storedHistory) setHistory(JSON.parse(storedHistory))
@@ -649,11 +648,13 @@ export default function Home() {
             const tableConstraints = definitions.filter(d => d && /^\s*(primary|constraint|foreign|unique|check|key)/i.test(d));
 
             const newSchemaRowsData = columnDefs.map(colStr => {
-              const match = colStr.match(/^(["`]?\w+["`]?)\s+([a-zA-Z_][a-zA-Z0-9_]*(?:\(\s*\d+(?:\s*,\s*\d+)?\s*\))?)(.*)$/i);
+              const match = colStr.match(/^(["`]?\w+["`]?)\s+([a-zA-Z_][a-zA-Z0-9_]*(?:\(\s*\d+(?:\s*,\s*\d+)?\s*\))?)/i);
               if (!match) {
                   throw new Error(`Invalid column definition: "${colStr}"`);
               }
-              const [, name, type, restStr] = match;
+              const [, name, type] = match;
+              
+              const restStr = colStr.substring(match[0].length);
               const rest = restStr.trim();
               const lowerRest = rest.toLowerCase();
 
@@ -701,12 +702,16 @@ export default function Home() {
 
             newSchemaRowsData.forEach(col => {
               const colStr = columnDefs.find(def => def.toLowerCase().startsWith(col.Field.toLowerCase()));
-              if (colStr && colStr.toLowerCase().includes('primary key')) {
-                  col.Key = 'PRI';
-                  col.Null = 'NO';
-              }
-               if (colStr && colStr.toLowerCase().match(/unique(?:\s+key)?/)) {
-                  if (!col.Key) col.Key = 'UNI';
+              if (colStr) {
+                const restOfDef = colStr.substring(col.Field.length).trim();
+                const restOfDefLower = restOfDef.substring(col.Type.length).toLowerCase();
+                if (restOfDefLower.includes('primary key')) {
+                    col.Key = 'PRI';
+                    col.Null = 'NO';
+                }
+                 if (restOfDefLower.match(/unique(?:\s+key)?/)) {
+                    if (!col.Key) col.Key = 'UNI';
+                }
               }
             });
 
