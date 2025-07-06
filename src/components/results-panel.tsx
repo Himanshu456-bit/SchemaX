@@ -1,3 +1,4 @@
+
 "use client"
 
 import type { QueryResult } from "@/app/types"
@@ -73,7 +74,7 @@ export function ResultsPanel({ results, error, isLoading }: ResultsPanelProps) {
 
   return (
     <div className="flex h-full flex-col">
-      <div className="p-2 border-b bg-muted/50">
+      <div className="p-2 border-b bg-muted/50 animate-border-flicker">
         <h2 className="text-lg font-semibold px-2 font-headline">Results</h2>
       </div>
       <div className="flex-1 overflow-auto">

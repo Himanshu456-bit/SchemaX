@@ -1,3 +1,4 @@
+
 import type {Config} from 'tailwindcss';
 
 export default {
@@ -112,8 +113,8 @@ export default {
         'spin-slow': 'spin 10s linear infinite',
         'rocket-launch': 'rocket-launch 1.5s ease-in-out forwards',
         'shake': 'shake 0.4s cubic-bezier(.36,.07,.19,.97) 3',
-        'border-flicker': 'border-flicker 1.5s ease-out forwards',
-        'bg-flicker': 'bg-flicker 1.5s ease-out forwards',
+        'border-flicker': 'border-flicker 0.8s ease-out forwards',
+        'bg-flicker': 'bg-flicker 0.8s ease-out forwards',
       },
     },
   },
