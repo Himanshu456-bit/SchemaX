@@ -18,6 +18,8 @@ import { Database, History, Table, Terminal } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { Loader } from "@/components/loader"
+import { AIHelpBox } from "@/components/ai-help-box";
+import { generateSql } from "@/ai/flows/generate-sql-flow";
 
 
 const initialQuery = ""
@@ -45,6 +47,7 @@ export default function Home() {
   const [results, setResults] = useState<QueryResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState<boolean>(false)
+  const [isAiLoading, setIsAiLoading] = useState<boolean>(false);
   const [history, setHistory] = useState<string[]>([])
   const [databases, setDatabases] = useState<DatabaseStructure>(initialDatabases)
   const [currentDatabase, setCurrentDatabase] = useState<string | null>("schemax_db")
@@ -114,11 +117,17 @@ export default function Home() {
     }
   }
 
-  const handleExecuteQuery = () => {
+  const handleExecuteQuery = (queryToRun?: string) => {
     const editor = queryEditorRef.current;
-    const selectedQuery = editor && editor.selectionStart !== editor.selectionEnd
-      ? editor.value.substring(editor.selectionStart, editor.selectionEnd)
-      : query;
+    
+    let selectedQuery;
+    if (typeof queryToRun === 'string') {
+        selectedQuery = queryToRun;
+    } else {
+        selectedQuery = editor && editor.selectionStart !== editor.selectionEnd
+            ? editor.value.substring(editor.selectionStart, editor.selectionEnd)
+            : query;
+    }
 
     if (!selectedQuery.trim()) {
       toast({ variant: "destructive", title: "Empty Query", description: "Cannot execute an empty query." })
@@ -998,6 +1007,67 @@ export default function Home() {
     toast({ title: "History Cleared" })
   }
 
+  const formatSchemaForPrompt = (db: DatabaseStructure, dbName: string | null): string => {
+    if (!dbName || !db[dbName]) {
+      return "No database selected or schema available.";
+    }
+    const schema = db[dbName].tablesSchemas;
+    if (Object.keys(schema).length === 0) {
+      return "The database is empty.";
+    }
+
+    let schemaString = "";
+    for (const tableName in schema) {
+      const tableSchema = schema[tableName];
+      const columns = tableSchema.rows.map(row => {
+        let colDef = `\`${row[0]}\` ${row[1]}`;
+        if (String(row[2]).toUpperCase() === 'NO') colDef += ' NOT NULL';
+        if (String(row[5]).toLowerCase().includes('auto_increment')) colDef += ' AUTO_INCREMENT';
+        if (String(row[3]).toUpperCase() === 'PRI') colDef += ' PRIMARY KEY';
+        return `  ${colDef}`;
+      }).join(',\n');
+      
+      schemaString += `CREATE TABLE \`${tableName}\` (\n${columns}\n);\n\n`;
+    }
+    return schemaString.trim();
+  };
+
+  const handleAiQuery = async (userPrompt: string) => {
+    setIsAiLoading(true);
+    try {
+      if (!currentDatabase) {
+        toast({
+          variant: "destructive",
+          title: "No Database Selected",
+          description: "Please select a database before using the AI assistant.",
+        });
+        return;
+      }
+  
+      const dbSchema = formatSchemaForPrompt(databases, currentDatabase);
+      
+      const response = await generateSql({ userPrompt, dbSchema });
+  
+      if (!response || !response.sqlQuery) {
+        throw new Error("AI did not return a query.");
+      }
+      
+      const { sqlQuery } = response;
+      setQuery(sqlQuery);
+      handleExecuteQuery(sqlQuery);
+  
+    } catch (e: any) {
+      console.error("AI query failed", e);
+      toast({
+        variant: "destructive",
+        title: "AI Assistant Error",
+        description: e.message || "Could not generate SQL query.",
+      });
+    } finally {
+      setIsAiLoading(false);
+    }
+  };
+
   const databaseSidebarData = useMemo(() => {
     return Object.entries(databases).reduce((acc, [dbName, dbContent]) => {
         acc[dbName] = { tableNames: Object.keys(dbContent.tablesSchemas).sort() };
@@ -1010,13 +1080,13 @@ export default function Home() {
     query,
     setQuery,
     onExecute: handleExecuteQuery,
-    isLoading,
+    isLoading: isLoading || isAiLoading,
   }
 
   const commonResultsPanelProps = {
     results,
     error,
-    isLoading,
+    isLoading: isLoading || isAiLoading,
   }
 
   const commonSidePanelProps = {
@@ -1090,6 +1160,7 @@ export default function Home() {
             </div>
         </div>
       </main>
+      <AIHelpBox onQuerySubmit={handleAiQuery} isLoading={isAiLoading} />
     </div>
   )
 }
