@@ -31,9 +31,9 @@ export function AIHelpBox({ onQuerySubmit, isLoading }: AIHelpBoxProps) {
           <Button
             variant="outline"
             size="icon"
-            className="rounded-full w-14 h-14 shadow-2xl animate-border-glow"
+            className="rounded-full w-14 h-14 shadow-2xl animate-border-glow hover:bg-background"
           >
-            <Bot className="h-7 w-7 text-primary" />
+            <Bot className="h-7 w-7 text-foreground dark:text-[hsl(217,91%,60%)]" />
             <span className="sr-only">Open SchemAI</span>
           </Button>
         </PopoverTrigger>
