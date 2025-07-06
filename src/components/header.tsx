@@ -13,7 +13,7 @@ export function Header() {
   const router = useRouter()
   
   return (
-    <header className="border-b">
+    <header className="border-b animate-border-flicker">
       <div className="flex h-16 items-center px-4">
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-2">

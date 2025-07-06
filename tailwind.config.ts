@@ -95,6 +95,16 @@ export default {
             '10%, 30%, 50%, 70%, 90%': { transform: 'translateX(-2px)' },
             '20%, 40%, 60%, 80%': { transform: 'translateX(2px)' },
         },
+        'border-flicker': {
+          '0%, 100%': { borderColor: 'hsl(var(--border))' },
+          '20%, 50%, 80%': { borderColor: 'hsl(var(--primary))' },
+          '35%, 65%': { borderColor: 'hsl(var(--border) / 0.5)' },
+        },
+        'bg-flicker': {
+          '0%, 100%': { backgroundColor: 'hsl(var(--border))' },
+          '20%, 50%, 80%': { backgroundColor: 'hsl(var(--primary))' },
+          '35%, 65%': { backgroundColor: 'hsl(var(--border) / 0.5)' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
@@ -102,6 +112,8 @@ export default {
         'spin-slow': 'spin 10s linear infinite',
         'rocket-launch': 'rocket-launch 1.5s ease-in-out forwards',
         'shake': 'shake 0.4s cubic-bezier(.36,.07,.19,.97) 3',
+        'border-flicker': 'border-flicker 1.5s ease-out forwards',
+        'bg-flicker': 'bg-flicker 1.5s ease-out forwards',
       },
     },
   },
