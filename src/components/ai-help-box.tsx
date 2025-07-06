@@ -31,7 +31,7 @@ export function AIHelpBox({ onQuerySubmit, isLoading }: AIHelpBoxProps) {
           <Button
             variant="outline"
             size="icon"
-            className="rounded-full w-14 h-14 shadow-2xl animate-border-glow hover:bg-background"
+            className="rounded-full w-14 h-14 shadow-2xl animate-border-glow bg-transparent hover:bg-transparent active:bg-transparent"
           >
             <Bot className="h-7 w-7 text-foreground dark:text-[hsl(217,91%,60%)]" />
             <span className="sr-only">Open SchemAI</span>
@@ -57,7 +57,12 @@ export function AIHelpBox({ onQuerySubmit, isLoading }: AIHelpBoxProps) {
                 autoFocus
                 className="flex-1"
               />
-              <Button type="submit" size="icon" disabled={isLoading}>
+              <Button
+                type="submit"
+                size="icon"
+                disabled={isLoading}
+                className="bg-foreground text-accent hover:bg-foreground/90 dark:bg-accent dark:text-accent-foreground dark:hover:bg-accent/90"
+              >
                 {isLoading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
