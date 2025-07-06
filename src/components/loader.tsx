@@ -1,14 +1,19 @@
 import { Rocket } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
+import { cn } from "@/lib/utils";
 
 interface LoaderProps {
   progress: number;
   launching: boolean;
+  fadingOut?: boolean;
 }
 
-export function Loader({ progress, launching }: LoaderProps) {
+export function Loader({ progress, launching, fadingOut }: LoaderProps) {
   return (
-    <div className="fixed inset-0 z-50 flex flex-col items-center justify-center bg-background transition-opacity duration-300">
+    <div className={cn(
+        "fixed inset-0 z-50 flex flex-col items-center justify-center bg-background transition-opacity duration-500",
+        fadingOut && "opacity-0"
+    )}>
       <div className="relative w-48 h-64 flex items-center justify-center">
         {/* Ground */}
         <div className={`absolute bottom-12 w-full h-0.5 bg-foreground/20 ${launching ? 'animate-shake' : ''}`} />

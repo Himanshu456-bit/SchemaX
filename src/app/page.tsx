@@ -38,6 +38,7 @@ const initialDatabases: DatabaseStructure = {
 
 export default function Home() {
   const [isAppLoading, setIsAppLoading] = useState<boolean>(true)
+  const [isFadingOut, setIsFadingOut] = useState<boolean>(false)
   const [loadingProgress, setLoadingProgress] = useState(0)
   const [isLaunching, setIsLaunching] = useState(false)
   const [query, setQuery] = useState<string>(initialQuery)
@@ -59,9 +60,13 @@ export default function Home() {
           clearInterval(progressInterval);
           setLoadingProgress(100);
           setIsLaunching(true);
-          // Wait for launch animation (1.5s) then unmount loader
+          // Wait for launch animation (1.5s)
           setTimeout(() => {
-            setIsAppLoading(false);
+            setIsFadingOut(true); // Start fade out
+            // Wait for fade out (500ms) then unmount loader
+            setTimeout(() => {
+              setIsAppLoading(false);
+            }, 500);
           }, 1500);
           return 100;
         }
@@ -1021,7 +1026,7 @@ export default function Home() {
   }
 
   if (isAppLoading) {
-    return <Loader progress={loadingProgress} launching={isLaunching} />;
+    return <Loader progress={loadingProgress} launching={isLaunching} fadingOut={isFadingOut} />;
   }
 
   return (
