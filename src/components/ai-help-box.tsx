@@ -29,10 +29,11 @@ export function AIHelpBox({ onQuerySubmit, isLoading }: AIHelpBoxProps) {
       <Popover open={isOpen} onOpenChange={setIsOpen}>
         <PopoverTrigger asChild>
           <Button
+            variant="outline"
             size="icon"
             className="rounded-full w-14 h-14 shadow-2xl animate-border-glow"
           >
-            <Bot className="h-7 w-7" />
+            <Bot className="h-7 w-7 text-primary" />
             <span className="sr-only">Open SchemAI</span>
           </Button>
         </PopoverTrigger>
