@@ -1,7 +1,7 @@
 
 "use client"
 
-import { useState, useEffect, useMemo } from "react"
+import { useState, useEffect, useMemo, useRef } from "react"
 import { useToast } from "@/hooks/use-toast"
 import {
   ResizableHandle,
@@ -45,6 +45,7 @@ export default function Home() {
   const [currentDatabase, setCurrentDatabase] = useState<string | null>("schemax_db")
   const [mobileView, setMobileView] = useState<'editor' | 'results'>('editor')
   const { toast } = useToast()
+  const queryEditorRef = useRef<HTMLTextAreaElement>(null)
 
   useEffect(() => {
     try {
@@ -84,7 +85,12 @@ export default function Home() {
   }
 
   const handleExecuteQuery = () => {
-    if (!query.trim()) {
+    const editor = queryEditorRef.current;
+    const selectedQuery = editor && editor.selectionStart !== editor.selectionEnd
+      ? editor.value.substring(editor.selectionStart, editor.selectionEnd)
+      : query;
+
+    if (!selectedQuery.trim()) {
       toast({ variant: "destructive", title: "Empty Query", description: "Cannot execute an empty query." })
       return
     }
@@ -93,7 +99,7 @@ export default function Home() {
     setIsLoading(true)
     setError(null)
     setResults(null)
-    updateHistory(query)
+    updateHistory(selectedQuery)
 
     setTimeout(() => {
       const parseSqlValues = (valueString: string) => {
@@ -198,7 +204,7 @@ export default function Home() {
       let messages: string[] = []
 
       try {
-        const queries = query
+        const queries = selectedQuery
           .split(';')
           .map(q => q.trim())
           .filter(q => q.length > 0)
@@ -970,6 +976,7 @@ export default function Home() {
   }, [databases]);
 
   const commonQueryEditorProps = {
+    ref: queryEditorRef,
     query,
     setQuery,
     onExecute: handleExecuteQuery,
