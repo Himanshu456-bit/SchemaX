@@ -18,6 +18,22 @@ export default function RootLayout({
     <html lang="en" suppressHydrationWarning>
       <head />
       <body className={`${inter.variable} ${sourceCodePro.variable} ${orbitron.variable} font-body antialiased`}>
+        <script
+          dangerouslySetInnerHTML={{
+            __html: `
+(function() {
+  const theme = localStorage.getItem('schemax-theme');
+  const root = document.documentElement;
+  if (theme === 'light' || theme === 'dark') {
+    root.classList.add(theme);
+  } else {
+    const systemTheme = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+    root.classList.add(systemTheme);
+  }
+})();
+`,
+          }}
+        />
         <ThemeProvider>
           {children}
           <Toaster />
