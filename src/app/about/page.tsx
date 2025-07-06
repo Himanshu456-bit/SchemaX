@@ -11,7 +11,7 @@ export default function AboutPage() {
           <div className="text-center">
             <h1 className="text-4xl font-bold tracking-tight font-headline text-primary">About SchemaX</h1>
             <p className="mt-2 text-lg text-muted-foreground">
-              An AI-powered SQL editor built for speed and collaboration.
+              A SQL editor built for speed and collaboration.
             </p>
           </div>
 
