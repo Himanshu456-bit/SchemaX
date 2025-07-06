@@ -164,6 +164,12 @@ export default {
           '95%': { clipPath: 'inset(88% 0 10% 0)' },
           '100%': { clipPath: 'inset(45% 0 50% 0)' },
         },
+        'pixel-dissolve': {
+          '0%': { filter: 'blur(0px) saturate(1) contrast(1)', opacity: '1' },
+          '30%': { filter: 'blur(8px) saturate(3) contrast(0.5)', opacity: '1' },
+          '80%': { filter: 'blur(4px) saturate(0.5) contrast(4)', opacity: '0.5' },
+          '100%': { filter: 'blur(50px) saturate(0) contrast(1)', opacity: '0' },
+        },
       },
       animation: {
         'accordion-down': 'accordion-down 0.2s ease-out',
@@ -175,7 +181,8 @@ export default {
         'border-glow': 'border-glow 1s ease-out forwards',
         'bg-glow': 'bg-glow 1s ease-out forwards',
         'glitch': 'glitch 1s linear infinite',
-        'glitch-skew': 'glitch-skew 2s linear infinite'
+        'glitch-skew': 'glitch-skew 2s linear infinite',
+        'pixel-dissolve': 'pixel-dissolve 1s ease-in-out forwards',
       },
     },
   },

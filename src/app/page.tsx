@@ -63,10 +63,10 @@ export default function Home() {
           // Wait for launch animation (1.5s)
           setTimeout(() => {
             setIsFadingOut(true); // Start fade out
-            // Wait for fade out (500ms) then unmount loader
+            // Wait for fade out (1000ms) then unmount loader
             setTimeout(() => {
               setIsAppLoading(false);
-            }, 500);
+            }, 1000);
           }, 1500);
           return 100;
         }

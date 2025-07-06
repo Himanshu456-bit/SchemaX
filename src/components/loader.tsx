@@ -20,8 +20,8 @@ export function Loader({ progress, launching, fadingOut }: LoaderProps) {
   return (
     <div
       className={cn(
-        "fixed inset-0 z-50 flex flex-col items-center justify-center bg-background transition-opacity duration-500 overflow-hidden",
-        fadingOut && "opacity-0"
+        "fixed inset-0 z-50 flex flex-col items-center justify-center bg-background overflow-hidden",
+        fadingOut && "animate-pixel-dissolve"
       )}
       style={{ "--primary": "var(--loader-accent)" } as React.CSSProperties}
     >
