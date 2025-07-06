@@ -1039,7 +1039,7 @@ export default function Home() {
         toast({
           variant: "destructive",
           title: "No Database Selected",
-          description: "Please select a database before using the AI assistant.",
+          description: "Please select a database before using SchemAI.",
         });
         return;
       }
@@ -1060,7 +1060,7 @@ export default function Home() {
       console.error("AI query failed", e);
       toast({
         variant: "destructive",
-        title: "AI Assistant Error",
+        title: "SchemAI Error",
         description: e.message || "Could not generate SQL query.",
       });
     } finally {

@@ -27,7 +27,7 @@ export function AIHelpBox({ onQuerySubmit, isLoading }: AIHelpBoxProps) {
       <CardHeader className="p-4">
         <CardTitle className="flex items-center gap-2 text-base font-headline">
           <Bot className="h-5 w-5" />
-          <span>AI Assistant</span>
+          <span>SchemAI</span>
         </CardTitle>
       </CardHeader>
       <CardContent className="p-4 pt-0">
