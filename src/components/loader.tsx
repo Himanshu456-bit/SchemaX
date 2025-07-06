@@ -21,7 +21,7 @@ export function Loader({ progress, launching, fadingOut }: LoaderProps) {
     <div
       className={cn(
         "fixed inset-0 z-50 flex flex-col items-center justify-center bg-background overflow-hidden",
-        fadingOut && "animate-pixel-dissolve"
+        fadingOut && "animate-fadeOut"
       )}
       style={{ "--primary": "var(--loader-accent)" } as React.CSSProperties}
     >
@@ -42,10 +42,7 @@ export function Loader({ progress, launching, fadingOut }: LoaderProps) {
       {/* Central Content */}
       <div className="z-10 w-80 space-y-8 text-center animate-fadeIn" style={{ animationDelay: '0.5s' }}>
         <div
-          data-text="SchemaX"
-          className="relative text-4xl font-bold font-headline tracking-widest text-primary animate-title-glow 
-                     before:content-[attr(data-text)] before:absolute before:inset-0 before:text-destructive before:animate-glitch
-                     after:content-[attr(data-text)] after:absolute after:inset-0 after:text-primary after:animate-glitch-skew after:opacity-70"
+          className="relative text-4xl font-bold font-headline tracking-widest text-primary animate-title-glow"
         >
           SchemaX
         </div>
