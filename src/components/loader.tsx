@@ -9,6 +9,14 @@ interface LoaderProps {
 }
 
 export function Loader({ progress, launching, fadingOut }: LoaderProps) {
+  const getLoadingMessage = () => {
+    if (launching) return "Launching...";
+    if (progress < 30) return "Initializing mock database...";
+    if (progress < 60) return "Calibrating SQL engine...";
+    if (progress < 90) return "Assembling UI components...";
+    return "Preparing for liftoff...";
+  };
+  
   return (
     <div className={cn(
         "fixed inset-0 z-50 flex flex-col items-center justify-center bg-background transition-opacity duration-500",
@@ -36,7 +44,7 @@ export function Loader({ progress, launching, fadingOut }: LoaderProps) {
           </p>
         </div>
         <p className="h-4 text-sm text-muted-foreground">
-          {launching ? "Launching..." : "Initializing mock database..."}
+          {getLoadingMessage()}
         </p>
       </div>
     </div>
