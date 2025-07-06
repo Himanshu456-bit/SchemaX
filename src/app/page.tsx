@@ -36,7 +36,7 @@ const initialDatabases: DatabaseStructure = {
 }
 
 export default function Home() {
-  const [query, setQuery] = useState<string>("")
+  const [query, setQuery] = useState<string>(initialQuery)
   const [results, setResults] = useState<QueryResult | null>(null)
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState<boolean>(false)
@@ -677,7 +677,7 @@ export default function Home() {
 
               return {
                   Field: name.replace(/["`]/g, ''),
-                  Type: type.trim().toUpperCase(),
+                  Type: type ? type.trim().toUpperCase() : '',
                   Null: lowerRest.includes('not null') ? 'NO' : 'YES',
                   Key: '',
                   Default: defaultValue,
@@ -1000,31 +1000,28 @@ export default function Home() {
       <Header />
       <main className="flex-1 overflow-hidden">
         {/* Desktop Layout */}
-        <ResizablePanelGroup direction="horizontal" className="h-full hidden md:flex">
-          <ResizablePanel defaultSize={15} minSize={10}>
+        <div className="h-full hidden md:flex">
+          <div className="w-[260px] shrink-0 border-r">
             <DatabaseSidebar databases={databaseSidebarData} currentDatabase={currentDatabase} />
-          </ResizablePanel>
-          <ResizableHandle withHandle />
-          <ResizablePanel defaultSize={85}>
-            <ResizablePanelGroup direction="horizontal" className="h-full">
-              <ResizablePanel defaultSize={50} minSize={25}>
-                <ResizablePanelGroup direction="vertical">
-                  <ResizablePanel defaultSize={60} minSize={20}>
-                    <QueryEditorPanel {...commonQueryEditorProps} />
-                  </ResizablePanel>
-                  <ResizableHandle withHandle />
-                  <ResizablePanel defaultSize={40} minSize={20}>
-                    <SidePanel {...commonSidePanelProps} />
-                  </ResizablePanel>
-                </ResizablePanelGroup>
-              </ResizablePanel>
-              <ResizableHandle withHandle />
-              <ResizablePanel defaultSize={50} minSize={25}>
-                <ResultsPanel {...commonResultsPanelProps} />
-              </ResizablePanel>
-            </ResizablePanelGroup>
-          </ResizablePanel>
-        </ResizablePanelGroup>
+          </div>
+          <ResizablePanelGroup direction="horizontal" className="h-full">
+            <ResizablePanel defaultSize={50} minSize={25}>
+              <ResizablePanelGroup direction="vertical">
+                <ResizablePanel defaultSize={60} minSize={20}>
+                  <QueryEditorPanel {...commonQueryEditorProps} />
+                </ResizablePanel>
+                <ResizableHandle withHandle />
+                <ResizablePanel defaultSize={40} minSize={20}>
+                  <SidePanel {...commonSidePanelProps} />
+                </ResizablePanel>
+              </ResizablePanelGroup>
+            </ResizablePanel>
+            <ResizableHandle withHandle />
+            <ResizablePanel defaultSize={50} minSize={25}>
+              <ResultsPanel {...commonResultsPanelProps} />
+            </ResizablePanel>
+          </ResizablePanelGroup>
+        </div>
         
         {/* Mobile Layout */}
         <div className="flex h-full flex-col md:hidden">
