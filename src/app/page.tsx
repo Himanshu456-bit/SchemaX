@@ -14,8 +14,9 @@ import { QueryEditorPanel } from "@/components/query-editor-panel"
 import { ResultsPanel } from "@/components/results-panel"
 import { SidePanel } from "@/components/side-panel"
 import { DatabaseSidebar } from "@/components/database-sidebar"
-import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs"
 import { Database, History, Table, Terminal } from "lucide-react"
+import { Button } from "@/components/ui/button"
+import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 
 
 const initialQuery = ""
@@ -42,6 +43,7 @@ export default function Home() {
   const [history, setHistory] = useState<string[]>([])
   const [databases, setDatabases] = useState<DatabaseStructure>(initialDatabases)
   const [currentDatabase, setCurrentDatabase] = useState<string | null>("schemax_db")
+  const [mobileView, setMobileView] = useState<'editor' | 'results'>('editor')
   const { toast } = useToast()
 
   useEffect(() => {
@@ -88,6 +90,7 @@ export default function Home() {
       return
     }
 
+    setMobileView('results');
     setIsLoading(true)
     setError(null)
     setResults(null)
@@ -1013,36 +1016,35 @@ export default function Home() {
         
         {/* Mobile Layout */}
         <div className="flex h-full flex-col md:hidden">
-            <Tabs defaultValue="editor" className="flex h-full flex-col">
-                <div className="flex-1 overflow-y-auto">
-                    <TabsContent value="navigator" className="m-0 h-full">
-                        <DatabaseSidebar databases={databaseSidebarData} currentDatabase={currentDatabase} />
-                    </TabsContent>
-                    <TabsContent value="editor" className="m-0 h-full">
-                        <QueryEditorPanel {...commonQueryEditorProps} />
-                    </TabsContent>
-                    <TabsContent value="results" className="m-0 h-full">
-                         <ResultsPanel {...commonResultsPanelProps} />
-                    </TabsContent>
-                    <TabsContent value="history" className="m-0 h-full">
-                        <SidePanel {...commonSidePanelProps} />
-                    </TabsContent>
-                </div>
-                <TabsList className="grid h-16 w-full grid-cols-4 rounded-none border-t">
-                    <TabsTrigger value="navigator" className="h-full flex-col gap-1 rounded-none text-xs">
-                        <Database /> Navigator
-                    </TabsTrigger>
-                    <TabsTrigger value="editor" className="h-full flex-col gap-1 rounded-none text-xs">
-                        <Terminal /> Editor
-                    </TabsTrigger>
-                    <TabsTrigger value="results" className="h-full flex-col gap-1 rounded-none text-xs">
-                        <Table /> Results
-                    </TabsTrigger>
-                    <TabsTrigger value="history" className="h-full flex-col gap-1 rounded-none text-xs">
-                        <History /> History
-                    </TabsTrigger>
-                </TabsList>
-            </Tabs>
+            <div className="flex items-center justify-between p-2 border-b bg-muted/50">
+                {mobileView === 'editor' ? (
+                    <Button onClick={() => setMobileView('results')} variant="outline" size="sm" disabled={!results && !error}>
+                        <Table className="mr-2 h-4 w-4" /> View Results
+                    </Button>
+                ) : (
+                    <Button onClick={() => setMobileView('editor')} variant="outline" size="sm">
+                        <Terminal className="mr-2 h-4 w-4" /> View Editor
+                    </Button>
+                )}
+                <Sheet>
+                    <SheetTrigger asChild>
+                        <Button variant="outline" size="icon" className="h-9 w-9">
+                           <Database className="h-4 w-4" />
+                           <span className="sr-only">Open Navigator</span>
+                        </Button>
+                    </SheetTrigger>
+                    <SheetContent side="right" className="p-0 w-3/4 sm:max-w-sm">
+                       <DatabaseSidebar databases={databaseSidebarData} currentDatabase={currentDatabase} />
+                    </SheetContent>
+                </Sheet>
+            </div>
+            <div className="flex-1 overflow-y-auto">
+                {mobileView === 'editor' ? (
+                    <QueryEditorPanel {...commonQueryEditorProps} />
+                ) : (
+                    <ResultsPanel {...commonResultsPanelProps} />
+                )}
+            </div>
         </div>
       </main>
     </div>
