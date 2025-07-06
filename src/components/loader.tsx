@@ -1,4 +1,3 @@
-import { Rocket } from "lucide-react";
 import { Progress } from "@/components/ui/progress";
 import { cn } from "@/lib/utils";
 
@@ -10,41 +9,48 @@ interface LoaderProps {
 
 export function Loader({ progress, launching, fadingOut }: LoaderProps) {
   const getLoadingMessage = () => {
-    if (launching) return "Launching...";
-    if (progress < 30) return "Initializing mock database...";
-    if (progress < 60) return "Calibrating SQL engine...";
-    if (progress < 90) return "Assembling UI components...";
-    return "Preparing for liftoff...";
+    if (progress < 20) return "INITIATING BOOT SEQUENCE...";
+    if (progress < 40) return "LOADING KERNEL MODULES...";
+    if (progress < 60) return "ESTABLISHING DATABASE LINK...";
+    if (progress < 80) return "RENDERING UI GRID...";
+    if (progress < 100) return "FINALIZING INTERFACE...";
+    return "BOOT SEQUENCE COMPLETE.";
   };
   
   return (
     <div className={cn(
-        "fixed inset-0 z-50 flex flex-col items-center justify-center bg-background transition-opacity duration-500",
+        "fixed inset-0 z-50 flex flex-col items-center justify-center bg-background transition-opacity duration-500 overflow-hidden",
         fadingOut && "opacity-0"
     )}>
-      <div className="relative w-48 h-64 flex items-center justify-center">
-        {/* Ground */}
-        <div className={`absolute bottom-12 w-full h-0.5 bg-foreground/20 ${launching ? 'animate-shake' : ''}`} />
-
-        {/* Rocket */}
-        <div className={`absolute bottom-12 ${launching ? 'animate-rocket-launch' : ''}`}>
-            <Rocket className="w-12 h-24 text-primary -rotate-45" />
-        </div>
-
-      </div>
+      {/* Background Grid */}
+      <div className="absolute inset-0 bg-[linear-gradient(to_right,hsl(var(--primary)/0.05)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--primary)/0.05)_1px,transparent_1px)] bg-[size:2rem_2rem] animate-fadeIn" />
       
-      <div className="w-64 space-y-4 text-center">
-        <h2 className="text-2xl font-bold font-headline tracking-widest text-primary">
+      {/* Scanline */}
+      {!launching && (
+        <div className="absolute top-0 left-0 w-full h-1 bg-primary/20 animate-scanline" />
+      )}
+
+      {/* Corner Brackets */}
+      <div className={cn("absolute top-8 left-8 w-16 h-16 border-t-2 border-l-2 border-primary/50 animate-fadeIn", launching && 'animate-border-glow')} style={{ animationDelay: '0.2s' }} />
+      <div className={cn("absolute top-8 right-8 w-16 h-16 border-t-2 border-r-2 border-primary/50 animate-fadeIn", launching && 'animate-border-glow')} style={{ animationDelay: '0.3s' }} />
+      <div className={cn("absolute bottom-8 left-8 w-16 h-16 border-b-2 border-l-2 border-primary/50 animate-fadeIn", launching && 'animate-border-glow')} style={{ animationDelay: '0.4s' }} />
+      <div className={cn("absolute bottom-8 right-8 w-16 h-16 border-b-2 border-r-2 border-primary/50 animate-fadeIn", launching && 'animate-border-glow')} style={{ animationDelay: '0.5s' }} />
+
+      {/* Central Content */}
+      <div className="z-10 w-80 space-y-8 text-center animate-fadeIn" style={{ animationDelay: '0.5s' }}>
+        <h2 className="text-4xl font-bold font-headline tracking-widest text-primary animate-flicker" style={{ animationDuration: '3s' }}>
           SchemaX
         </h2>
+        
         <div className="relative pt-4">
-          <Progress value={progress} className="h-2" />
-          <p className="absolute -top-1 w-full text-sm text-muted-foreground font-mono font-bold">
-            {progress}%
+          <Progress value={progress} className="h-1 bg-primary/20" />
+          <p className="absolute -top-2 w-full text-sm text-muted-foreground font-mono font-bold tracking-widest">
+            SYS_BOOT_PROGRESS: {progress}%
           </p>
         </div>
-        <p className="h-4 text-sm text-muted-foreground">
-          {getLoadingMessage()}
+        
+        <p className="h-4 text-sm text-muted-foreground font-mono tracking-wider">
+          {`> ${getLoadingMessage()}`}
         </p>
       </div>
     </div>
