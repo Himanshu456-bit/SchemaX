@@ -9,24 +9,25 @@ import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover
 interface AIHelpBoxProps {
   onQuerySubmit: (prompt: string) => void;
   isLoading: boolean;
+  isOpen: boolean;
+  onOpenChange: (open: boolean) => void;
 }
 
-export function AIHelpBox({ onQuerySubmit, isLoading }: AIHelpBoxProps) {
+export function AIHelpBox({ onQuerySubmit, isLoading, isOpen, onOpenChange }: AIHelpBoxProps) {
   const [prompt, setPrompt] = React.useState('');
-  const [isOpen, setIsOpen] = React.useState(false);
 
   const handleSubmit = (e: React.FormEvent) => {
     e.preventDefault();
     if (prompt.trim() && !isLoading) {
       onQuerySubmit(prompt);
       setPrompt('');
-      setIsOpen(false);
+      onOpenChange(false);
     }
   };
 
   return (
     <div className="fixed bottom-4 left-4 z-50">
-      <Popover open={isOpen} onOpenChange={setIsOpen}>
+      <Popover open={isOpen} onOpenChange={onOpenChange}>
         <PopoverTrigger asChild>
           <Button
             variant="outline"

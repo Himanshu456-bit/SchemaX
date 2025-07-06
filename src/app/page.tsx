@@ -52,6 +52,7 @@ export default function Home() {
   const [databases, setDatabases] = useState<DatabaseStructure>(initialDatabases)
   const [currentDatabase, setCurrentDatabase] = useState<string | null>("schemax_db")
   const [mobileView, setMobileView] = useState<'editor' | 'results'>('editor')
+  const [isAiHelpOpen, setIsAiHelpOpen] = useState(false);
   const { toast } = useToast()
   const queryEditorRef = useRef<HTMLTextAreaElement>(null)
 
@@ -1100,67 +1101,75 @@ export default function Home() {
   }
 
   return (
-    <div className="flex h-screen w-full flex-col">
-      <Header />
-      <main className="flex-1 overflow-hidden">
-        {/* Desktop Layout */}
-        <div className="h-full hidden md:flex">
-          <div className="w-[260px] shrink-0 border-r animate-border-glow">
-            <DatabaseSidebar databases={databaseSidebarData} currentDatabase={currentDatabase} />
-          </div>
-          <ResizablePanelGroup direction="horizontal" className="h-full">
-            <ResizablePanel defaultSize={50} minSize={25}>
-              <ResizablePanelGroup direction="vertical">
-                <ResizablePanel defaultSize={60} minSize={20}>
-                  <QueryEditorPanel {...commonQueryEditorProps} />
-                </ResizablePanel>
-                <ResizableHandle withHandle className="animate-bg-glow" />
-                <ResizablePanel defaultSize={40} minSize={20}>
-                  <SidePanel {...commonSidePanelProps} />
-                </ResizablePanel>
-              </ResizablePanelGroup>
-            </ResizablePanel>
-            <ResizableHandle withHandle className="animate-bg-glow" />
-            <ResizablePanel defaultSize={50} minSize={25}>
-              <ResultsPanel {...commonResultsPanelProps} />
-            </ResizablePanel>
-          </ResizablePanelGroup>
-        </div>
-        
-        {/* Mobile Layout */}
-        <div className="flex h-full flex-col md:hidden">
-            <div className="flex items-center justify-between p-2 border-b bg-muted/50">
-                {mobileView === 'editor' ? (
-                    <Button onClick={() => setMobileView('results')} variant="outline" size="sm" disabled={!results && !error}>
-                        <Table className="mr-2 h-4 w-4" /> View Results
-                    </Button>
-                ) : (
-                    <Button onClick={() => setMobileView('editor')} variant="outline" size="sm">
-                        <Terminal className="mr-2 h-4 w-4" /> View Editor
-                    </Button>
-                )}
-                <Sheet>
-                    <SheetTrigger asChild>
-                        <Button variant="outline" size="icon" className="h-9 w-9">
-                           <Database className="h-4 w-4" />
-                           <span className="sr-only">Open Navigator</span>
-                        </Button>
-                    </SheetTrigger>
-                    <SheetContent side="right" className="p-0 w-3/4 sm:max-w-sm">
-                       <DatabaseSidebar databases={databaseSidebarData} currentDatabase={currentDatabase} />
-                    </SheetContent>
-                </Sheet>
+    <>
+      {isAiHelpOpen && <div className="fixed inset-0 z-40 bg-black/20 backdrop-blur-sm" />}
+      <div className="flex h-screen w-full flex-col">
+        <Header />
+        <main className="flex-1 overflow-hidden">
+          {/* Desktop Layout */}
+          <div className="h-full hidden md:flex">
+            <div className="w-[260px] shrink-0 border-r animate-border-glow">
+              <DatabaseSidebar databases={databaseSidebarData} currentDatabase={currentDatabase} />
             </div>
-            <div className="flex-1 overflow-y-auto">
-                {mobileView === 'editor' ? (
+            <ResizablePanelGroup direction="horizontal" className="h-full">
+              <ResizablePanel defaultSize={50} minSize={25}>
+                <ResizablePanelGroup direction="vertical">
+                  <ResizablePanel defaultSize={60} minSize={20}>
                     <QueryEditorPanel {...commonQueryEditorProps} />
-                ) : (
-                    <ResultsPanel {...commonResultsPanelProps} />
-                )}
-            </div>
-        </div>
-      </main>
-      <AIHelpBox onQuerySubmit={handleAiQuery} isLoading={isAiLoading} />
-    </div>
+                  </ResizablePanel>
+                  <ResizableHandle withHandle className="animate-bg-glow" />
+                  <ResizablePanel defaultSize={40} minSize={20}>
+                    <SidePanel {...commonSidePanelProps} />
+                  </ResizablePanel>
+                </ResizablePanelGroup>
+              </ResizablePanel>
+              <ResizableHandle withHandle className="animate-bg-glow" />
+              <ResizablePanel defaultSize={50} minSize={25}>
+                <ResultsPanel {...commonResultsPanelProps} />
+              </ResizablePanel>
+            </ResizablePanelGroup>
+          </div>
+          
+          {/* Mobile Layout */}
+          <div className="flex h-full flex-col md:hidden">
+              <div className="flex items-center justify-between p-2 border-b bg-muted/50">
+                  {mobileView === 'editor' ? (
+                      <Button onClick={() => setMobileView('results')} variant="outline" size="sm" disabled={!results && !error}>
+                          <Table className="mr-2 h-4 w-4" /> View Results
+                      </Button>
+                  ) : (
+                      <Button onClick={() => setMobileView('editor')} variant="outline" size="sm">
+                          <Terminal className="mr-2 h-4 w-4" /> View Editor
+                      </Button>
+                  )}
+                  <Sheet>
+                      <SheetTrigger asChild>
+                          <Button variant="outline" size="icon" className="h-9 w-9">
+                            <Database className="h-4 w-4" />
+                            <span className="sr-only">Open Navigator</span>
+                          </Button>
+                      </SheetTrigger>
+                      <SheetContent side="right" className="p-0 w-3/4 sm:max-w-sm">
+                        <DatabaseSidebar databases={databaseSidebarData} currentDatabase={currentDatabase} />
+                      </SheetContent>
+                  </Sheet>
+              </div>
+              <div className="flex-1 overflow-y-auto">
+                  {mobileView === 'editor' ? (
+                      <QueryEditorPanel {...commonQueryEditorProps} />
+                  ) : (
+                      <ResultsPanel {...commonResultsPanelProps} />
+                  )}
+              </div>
+          </div>
+        </main>
+        <AIHelpBox
+          onQuerySubmit={handleAiQuery}
+          isLoading={isAiLoading}
+          isOpen={isAiHelpOpen}
+          onOpenChange={setIsAiHelpOpen}
+        />
+      </div>
+    </>
   )
 }
