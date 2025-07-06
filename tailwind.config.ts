@@ -87,10 +87,10 @@ export default {
           },
         },
         'scanline': {
-          '0%': { transform: 'translateY(-10%)', opacity: '0' },
-          '10%': { opacity: '1' },
-          '90%': { opacity: '1' },
-          '100%': { transform: 'translateY(calc(100vh + 10%))', opacity: '0' },
+          '0%, 100%': { transform: 'translateY(-10%)', opacity: '0' },
+          '50%': { transform: 'translateY(calc(100vh + 10%))', opacity: '0' },
+          '5%, 45%': { opacity: '1' },
+          '55%, 95%': { opacity: '1' }
         },
         'fadeIn': {
           'from': { opacity: '0' },
