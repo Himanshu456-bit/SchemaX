@@ -1,7 +1,7 @@
 
 "use client"
 
-import { Database, Folder, Table } from "lucide-react"
+import { Database, Folder, Table, Network } from "lucide-react"
 import {
   Accordion,
   AccordionContent,
@@ -25,7 +25,7 @@ export function DatabaseSidebar({ databases, currentDatabase }: DatabaseSidebarP
     <div className="flex h-full flex-col">
       <div className="p-2 flex items-center justify-between border-b">
         <h2 className="text-lg font-semibold px-2 font-headline flex items-center gap-2">
-          <Database className="h-5 w-5 text-primary" />
+          <Network className="h-5 w-5 text-foreground" />
           <span>Navigator</span>
         </h2>
       </div>
