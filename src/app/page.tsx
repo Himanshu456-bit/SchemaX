@@ -17,6 +17,7 @@ import { DatabaseSidebar } from "@/components/database-sidebar"
 import { Database, History, Table, Terminal } from "lucide-react"
 import { Button } from "@/components/ui/button"
 import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
+import { Loader } from "@/components/loader"
 
 
 const initialQuery = ""
@@ -36,6 +37,7 @@ const initialDatabases: DatabaseStructure = {
 }
 
 export default function Home() {
+  const [isAppLoading, setIsAppLoading] = useState<boolean>(true)
   const [query, setQuery] = useState<string>(initialQuery)
   const [results, setResults] = useState<QueryResult | null>(null)
   const [error, setError] = useState<string | null>(null)
@@ -72,6 +74,12 @@ export default function Home() {
       console.error("Failed to read from localStorage", e)
       toast({ variant: "destructive", title: "Could not load saved data" })
     }
+    
+    const timer = setTimeout(() => {
+        setIsAppLoading(false);
+    }, 1500);
+
+    return () => clearTimeout(timer);
   }, [toast])
 
   const updateHistory = (newQuery: string) => {
@@ -993,6 +1001,10 @@ export default function Home() {
     history,
     onSelectQuery: setQuery,
     onClearHistory: handleClearHistory,
+  }
+
+  if (isAppLoading) {
+    return <Loader />;
   }
 
   return (
