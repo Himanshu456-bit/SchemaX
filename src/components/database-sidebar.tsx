@@ -34,7 +34,7 @@ export function DatabaseSidebar({ databases, currentDatabase }: DatabaseSidebarP
           <Accordion type="multiple" defaultValue={currentDatabase ? [currentDatabase] : []} className="w-full">
             {sortedDbNames.map((dbName) => (
               <AccordionItem value={dbName} key={dbName} className="border-b-0">
-                <AccordionTrigger className={`font-semibold text-base py-2 hover:no-underline rounded-md px-2 ${dbName === currentDatabase ? 'bg-primary/10 text-primary' : ''}`}>
+                <AccordionTrigger className={`font-semibold text-base py-2 hover:no-underline rounded-md px-2 ${dbName === currentDatabase ? 'bg-foreground text-background dark:bg-primary/10 dark:text-primary' : ''}`}>
                   <div className="flex items-center gap-2">
                     <Database className="h-4 w-4" />
                     <span>{dbName}</span>

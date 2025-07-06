@@ -9,8 +9,8 @@ const SchemaXLogo = (props: LucideProps) => (
   >
     <defs>
       <linearGradient id="logo-gradient" x1="0" y1="0" x2="1" y2="1">
-        <stop stopColor="hsl(180 90% 50%)" />
-        <stop offset="1" stopColor="hsl(217 91% 60%)" />
+        <stop stopColor="hsl(var(--logo-gradient-start))" />
+        <stop offset="1" stopColor="hsl(var(--logo-gradient-end))" />
       </linearGradient>
     </defs>
     {/* The main X lines */}
