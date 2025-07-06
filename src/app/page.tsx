@@ -1030,7 +1030,7 @@ export default function Home() {
       <main className="flex-1 overflow-hidden">
         {/* Desktop Layout */}
         <div className="h-full hidden md:flex">
-          <div className="w-[260px] shrink-0 border-r animate-border-flicker">
+          <div className="w-[260px] shrink-0 border-r animate-border-glow">
             <DatabaseSidebar databases={databaseSidebarData} currentDatabase={currentDatabase} />
           </div>
           <ResizablePanelGroup direction="horizontal" className="h-full">
@@ -1039,13 +1039,13 @@ export default function Home() {
                 <ResizablePanel defaultSize={60} minSize={20}>
                   <QueryEditorPanel {...commonQueryEditorProps} />
                 </ResizablePanel>
-                <ResizableHandle withHandle className="animate-bg-flicker" />
+                <ResizableHandle withHandle className="animate-bg-glow" />
                 <ResizablePanel defaultSize={40} minSize={20}>
                   <SidePanel {...commonSidePanelProps} />
                 </ResizablePanel>
               </ResizablePanelGroup>
             </ResizablePanel>
-            <ResizableHandle withHandle className="animate-bg-flicker" />
+            <ResizableHandle withHandle className="animate-bg-glow" />
             <ResizablePanel defaultSize={50} minSize={25}>
               <ResultsPanel {...commonResultsPanelProps} />
             </ResizablePanel>

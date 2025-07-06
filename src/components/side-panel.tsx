@@ -16,7 +16,7 @@ export function SidePanel({ history, onSelectQuery, onClearHistory }: SidePanelP
   return (
     <div className="flex h-full flex-col">
       <ScrollArea className="flex-1 overflow-y-auto p-2 pt-0 space-y-4">
-        <Card className="animate-border-flicker">
+        <Card className="animate-border-glow">
           <CardHeader className="flex flex-row items-center justify-between p-4">
             <CardTitle className="text-base font-headline flex items-center gap-2">
                 <History className="h-4 w-4" />

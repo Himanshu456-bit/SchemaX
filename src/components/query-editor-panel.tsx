@@ -18,7 +18,7 @@ export const QueryEditorPanel = React.forwardRef<HTMLTextAreaElement, QueryEdito
   ({ query, setQuery, onExecute, isLoading }, ref) => {
     return (
       <div className="flex h-full flex-col">
-        <div className="p-2 flex items-center justify-between border-b bg-muted/50 animate-border-flicker">
+        <div className="p-2 flex items-center justify-between border-b bg-muted/50 animate-border-glow">
           <div className="flex items-center gap-1.5 px-2">
             <div className="h-3 w-3 rounded-full bg-red-500 transition-all duration-200 ease-in-out hover:scale-125 hover:-translate-y-0.5 hover:shadow-[0_0_8px_theme(colors.red.500)]"></div>
             <div className="h-3 w-3 rounded-full bg-yellow-500 transition-all duration-200 ease-in-out hover:scale-125 hover:-translate-y-0.5 hover:shadow-[0_0_8px_theme(colors.yellow.500)]"></div>
