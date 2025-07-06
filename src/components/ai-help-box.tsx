@@ -3,7 +3,7 @@
 import * as React from 'react';
 import { Bot, Send, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
+import { Textarea } from '@/components/ui/textarea';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 interface AIHelpBoxProps {
@@ -37,7 +37,7 @@ export function AIHelpBox({ onQuerySubmit, isLoading }: AIHelpBoxProps) {
             <span className="sr-only">Open SchemAI</span>
           </Button>
         </PopoverTrigger>
-        <PopoverContent className="w-96 mb-2" side="top" align="start">
+        <PopoverContent className="w-80 mb-2" side="top" align="start">
           <div className="grid gap-4">
             <div className="space-y-2">
               <h4 className="font-medium leading-none flex items-center gap-2 font-headline">
@@ -48,27 +48,27 @@ export function AIHelpBox({ onQuerySubmit, isLoading }: AIHelpBoxProps) {
                 Ask me to run a query in natural language.
               </p>
             </div>
-            <form onSubmit={handleSubmit} className="flex items-center gap-2">
-              <Input
+            <form onSubmit={handleSubmit} className="flex flex-col gap-2">
+              <Textarea
                 value={prompt}
                 onChange={(e) => setPrompt(e.target.value)}
                 placeholder="e.g., show all users"
                 disabled={isLoading}
                 autoFocus
-                className="flex-1"
+                className="resize-none"
+                rows={3}
               />
               <Button
                 type="submit"
-                size="icon"
                 disabled={isLoading}
-                className="bg-foreground text-accent-foreground hover:bg-foreground/90 dark:bg-foreground dark:text-background dark:hover:bg-foreground/90"
+                className="bg-foreground text-background hover:bg-foreground/90 dark:bg-background dark:text-foreground dark:hover:bg-background/90"
               >
                 {isLoading ? (
                   <Loader2 className="h-4 w-4 animate-spin" />
                 ) : (
                   <Send className="h-4 w-4" />
                 )}
-                <span className="sr-only">Send</span>
+                Send
               </Button>
             </form>
           </div>
