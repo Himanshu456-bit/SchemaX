@@ -26,9 +26,9 @@ export function ThemeProvider({
 }: ThemeProviderProps) {
   const [theme, setTheme] = useState<Theme>(() => {
     if (typeof window === "undefined") {
-      return "dark"
+      return "system"
     }
-    return (localStorage.getItem("schemax-theme") as Theme) || "dark"
+    return (localStorage.getItem("schemax-theme") as Theme) || "system"
   })
 
   useEffect(() => {

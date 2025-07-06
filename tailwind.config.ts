@@ -96,15 +96,16 @@ export default {
           'from': { opacity: '0' },
           'to': { opacity: '1' },
         },
-        'flicker': {
-          '0%, 19.9%, 22%, 62.9%, 64%, 64.9%, 70%, 100%': {
-            opacity: '0.99',
+        'title-glow': {
+          '0%, 100%': {
+            opacity: '1',
             textShadow:
-              '0 0 1px hsl(var(--background)), 0 0 3px hsl(var(--primary)), 0 0 5px hsl(var(--primary)), 0 0 8px hsl(var(--primary)), 0 0 10px hsl(var(--primary))',
+              '0 0 5px hsl(var(--primary) / 0.5), 0 0 10px hsl(var(--primary) / 0.5)',
           },
-          '20%, 21.9%, 63%, 63.9%, 65%, 69.9%': {
-            opacity: '0.4',
-            textShadow: 'none',
+          '50%': {
+            opacity: '1',
+            textShadow:
+              '0 0 10px hsl(var(--primary) / 0.8), 0 0 20px hsl(var(--primary) / 0.8)',
           },
         },
         'border-glow': {
@@ -134,7 +135,7 @@ export default {
         'spin-slow': 'spin 10s linear infinite',
         'scanline': 'scanline 3s linear infinite',
         'fadeIn': 'fadeIn 0.5s ease-in-out forwards',
-        'flicker': 'flicker 3s linear infinite',
+        'title-glow': 'title-glow 2.5s ease-in-out infinite',
         'border-glow': 'border-glow 1s ease-out forwards',
         'bg-glow': 'bg-glow 1s ease-out forwards',
       },

@@ -38,7 +38,7 @@ export function Loader({ progress, launching, fadingOut }: LoaderProps) {
 
       {/* Central Content */}
       <div className="z-10 w-80 space-y-8 text-center animate-fadeIn" style={{ animationDelay: '0.5s' }}>
-        <h2 className="text-4xl font-bold font-headline tracking-widest text-primary animate-flicker" style={{ animationDuration: '3s' }}>
+        <h2 className="text-4xl font-bold font-headline tracking-widest text-primary animate-title-glow">
           SchemaX
         </h2>
         
