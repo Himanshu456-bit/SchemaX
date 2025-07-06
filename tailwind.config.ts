@@ -111,21 +111,21 @@ export default {
         'border-glow': {
           '0%, 100%': {
             borderColor: 'hsl(var(--border))',
-            boxShadow: '0 0 0px hsl(var(--primary) / 0)',
+            boxShadow: '0 0 0px hsl(var(--query-editor-focus-color) / 0)',
           },
           '50%': {
-            borderColor: 'hsl(var(--primary) / 0.5)',
-            boxShadow: '0 0 12px hsl(var(--primary) / 0.5)',
+            borderColor: 'hsl(var(--query-editor-focus-color) / 0.5)',
+            boxShadow: '0 0 12px hsl(var(--query-editor-focus-color) / 0.5)',
           },
         },
         'bg-glow': {
           '0%, 100%': {
             backgroundColor: 'hsl(var(--border))',
-            boxShadow: '0 0 0px hsl(var(--primary) / 0)',
+            boxShadow: '0 0 0px hsl(var(--query-editor-focus-color) / 0)',
           },
           '50%': {
-            backgroundColor: 'hsl(var(--primary) / 0.8)',
-            boxShadow: '0 0 12px hsl(var(--primary) / 0.5)',
+            backgroundColor: 'hsl(var(--query-editor-focus-color) / 0.8)',
+            boxShadow: '0 0 12px hsl(var(--query-editor-focus-color) / 0.5)',
           },
         },
       },
