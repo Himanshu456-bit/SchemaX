@@ -18,10 +18,13 @@ export function Loader({ progress, launching, fadingOut }: LoaderProps) {
   };
   
   return (
-    <div className={cn(
+    <div
+      className={cn(
         "fixed inset-0 z-50 flex flex-col items-center justify-center bg-background transition-opacity duration-500 overflow-hidden",
         fadingOut && "opacity-0"
-    )}>
+      )}
+      style={{ "--primary": "var(--loader-accent)" } as React.CSSProperties}
+    >
       {/* Background Grid */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,hsl(var(--primary)/0.05)_1px,transparent_1px),linear-gradient(to_bottom,hsl(var(--primary)/0.05)_1px,transparent_1px)] bg-[size:2rem_2rem] animate-fadeIn" />
       
