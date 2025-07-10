@@ -84,32 +84,25 @@ export default function AboutPage() {
             </CardContent>
           </Card>
           
-          <Card>
-            <CardHeader>
-              <CardTitle>Created By</CardTitle>
-            </CardHeader>
-            <CardContent className="flex items-center gap-4">
-              <div>
-                <p className="font-semibold text-foreground">Himanshu Bhardwaj</p>
-                <a href="mailto:himanshu070906@gmail.com" className="text-sm text-muted-foreground hover:underline">
-                  himanshu070906@gmail.com
-                </a>
-              </div>
-              <div className="ml-auto">
-                <svg
-                  width="40"
-                  height="40"
-                  viewBox="0 0 16 16"
-                  xmlns="http://www.w3.org/2000/svg"
-                  className="fill-destructive"
-                  shapeRendering="crispEdges"
-                >
-                  <path d="M4,1 L3,1 L3,2 L2,2 L2,3 L1,3 L1,4 L0,4 L0,8 L1,8 L1,9 L2,9 L2,10 L3,10 L3,11 L4,11 L4,12 L5,12 L5,13 L6,13 L6,14 L7,14 L7,15 L9,15 L9,14 L10,14 L10,13 L11,13 L11,12 L12,12 L12,11 L13,11 L13,10 L14,10 L14,9 L15,9 L15,8 L16,8 L16,4 L15,4 L15,3 L14,3 L14,2 L13,2 L13,1 L12,1 L12,0 L10,0 L10,1 L9,1 L9,2 L8,2 L8,3 L7,3 L7,2 L6,2 L6,1 L4,1 Z" />
-                </svg>
-              </div>
-            </CardContent>
-          </Card>
-
+          <footer className="pt-8 text-center text-sm text-muted-foreground">
+            <div className="flex items-center justify-center gap-2">
+              <span>Created with</span>
+              <svg
+                width="16"
+                height="16"
+                viewBox="0 0 16 16"
+                xmlns="http://www.w3.org/2000/svg"
+                className="fill-destructive inline-block"
+                shapeRendering="crispEdges"
+              >
+                <path d="M4,1 L3,1 L3,2 L2,2 L2,3 L1,3 L1,4 L0,4 L0,8 L1,8 L1,9 L2,9 L2,10 L3,10 L3,11 L4,11 L4,12 L5,12 L5,13 L6,13 L6,14 L7,14 L7,15 L9,15 L9,14 L10,14 L10,13 L11,13 L11,12 L12,12 L12,11 L13,11 L13,10 L14,10 L14,9 L15,9 L15,8 L16,8 L16,4 L15,4 L15,3 L14,3 L14,2 L13,2 L13,1 L12,1 L12,0 L10,0 L10,1 L9,1 L9,2 L8,2 L8,3 L7,3 L7,2 L6,2 L6,1 L4,1 Z" />
+              </svg>
+              <span>by Himanshu Bhardwaj</span>
+            </div>
+            <a href="mailto:himanshu070906@gmail.com" className="hover:underline mt-1 block">
+              himanshu070906@gmail.com
+            </a>
+          </footer>
         </div>
       </main>
     </div>
