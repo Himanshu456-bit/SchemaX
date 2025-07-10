@@ -1,6 +1,6 @@
 import { Header } from "@/components/header";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import { Cpu, DatabaseZap, Palette, Terminal } from "lucide-react";
+import { Cpu, DatabaseZap, Palette, Terminal, Bot } from "lucide-react";
 
 export default function AboutPage() {
   return (
@@ -11,7 +11,7 @@ export default function AboutPage() {
           <div className="text-center">
             <h1 className="text-4xl font-bold tracking-tight font-headline text-primary">About SchemaX</h1>
             <p className="mt-2 text-lg text-muted-foreground">
-              A SQL editor built for speed and collaboration.
+              A generative AI-powered SQL editor built for speed and collaboration.
             </p>
           </div>
 
@@ -24,7 +24,7 @@ export default function AboutPage() {
                 SchemaX is a testament to the power of human-AI collaboration. This application was built entirely within Firebase Studio, where a developer guided a highly capable AI coding partner to write, refactor, and design every component.
               </p>
               <p>
-                Every feature, from the in-browser mock SQL engine to the dynamic HUD-style loading animation, was developed through a conversational process. The AI assistant handled the implementation details, allowing the developer to focus on the overall vision and user experience. This iterative loop of idea and execution is what makes SchemaX possible.
+                Every feature, from the AI-powered query generation to the dynamic, theme-aware UI, was developed through a conversational process. The AI assistant handled the implementation details, allowing the developer to focus on the overall vision and user experience. This iterative loop of idea and execution is what makes SchemaX possible.
               </p>
             </CardContent>
           </Card>
@@ -36,11 +36,20 @@ export default function AboutPage() {
             <CardContent>
                 <ul className="list-none space-y-6">
                   <li className="flex items-start gap-4">
+                    <Bot className="h-8 w-8 shrink-0 mt-1 text-primary" />
+                    <div>
+                      <h3 className="font-semibold">AI-Powered Querying with SchemAI</h3>
+                      <p className="text-muted-foreground">
+                        Translate natural language into SQL effortlessly. Just tell SchemAI what you need—"show all customers from California"—and it will write and run the query for you instantly.
+                      </p>
+                    </div>
+                  </li>
+                  <li className="flex items-start gap-4">
                     <DatabaseZap className="h-8 w-8 shrink-0 mt-1 text-primary" />
                     <div>
                       <h3 className="font-semibold">Instant Mock Backend</h3>
                       <p className="text-muted-foreground">
-                        No need to set up a database. SchemaX runs a mock MySQL engine directly in your browser, allowing you to create, query, and manage tables instantly. All your data is persisted in local storage.
+                        No setup required. SchemaX runs a mock MySQL engine in your browser, allowing you to create and manage tables instantly. All data is persisted in local storage.
                       </p>
                     </div>
                   </li>
@@ -49,7 +58,7 @@ export default function AboutPage() {
                     <div>
                       <h3 className="font-semibold">Dynamic Theming</h3>
                       <p className="text-muted-foreground">
-                        Switch between a sleek, high-contrast light mode and a Tron-inspired dark mode. The entire UI, including the logo and loading animations, adapts to your chosen theme for a seamless experience.
+                        Switch between a sleek, high-contrast light mode and a Tron-inspired dark mode. The entire UI adapts for a seamless, theme-aware experience.
                       </p>
                     </div>
                   </li>
@@ -58,7 +67,7 @@ export default function AboutPage() {
                     <div>
                       <h3 className="font-semibold">Immersive Interface</h3>
                       <p className="text-muted-foreground">
-                        From the moment you open the app, a custom HUD boot-sequence animation sets the tone. The responsive layout and glowing UI accents provide a focused, high-tech environment for your work.
+                        From the HUD boot sequence to the focused chat interface that blurs the background, SchemaX provides a high-tech environment for your work.
                       </p>
                     </div>
                   </li>
@@ -67,7 +76,7 @@ export default function AboutPage() {
                     <div>
                       <h3 className="font-semibold">Modern Tech Stack</h3>
                       <p className="text-muted-foreground">
-                        Built with Next.js, React, and Tailwind CSS, and using ShadCN for UI components, SchemaX is fast, reliable, and built on a cutting-edge foundation.
+                        Built with Next.js, React, and Tailwind CSS, and using ShadCN for UI components and Genkit for AI, SchemaX is fast, reliable, and built on a cutting-edge foundation.
                       </p>
                     </div>
                   </li>
