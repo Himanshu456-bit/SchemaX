@@ -51,11 +51,11 @@ export function ResultsPanel({ results, error, isLoading }: ResultsPanelProps) {
 
     return (
       <ScrollArea className="h-full w-full p-2">
-        <Table className={cn("font-code text-sm", results.isDescribe && "border")}>
+        <Table className="font-code text-sm border">
           <TableHeader>
             <TableRow>
               {results.headers.map((header) => (
-                <TableHead key={header} className={cn(results.isDescribe && "border")}>{header}</TableHead>
+                <TableHead key={header} className="border">{header}</TableHead>
               ))}
             </TableRow>
           </TableHeader>
@@ -63,7 +63,7 @@ export function ResultsPanel({ results, error, isLoading }: ResultsPanelProps) {
             {results.rows.map((row, rowIndex) => (
               <TableRow key={rowIndex}>
                 {row.map((cell, cellIndex) => (
-                  <TableCell key={cellIndex} className={cn(results.isDescribe && "border")}>{String(cell)}</TableCell>
+                  <TableCell key={cellIndex} className="border">{String(cell)}</TableCell>
                 ))}
               </TableRow>
             ))}
