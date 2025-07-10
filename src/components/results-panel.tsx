@@ -6,6 +6,7 @@ import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
+import { cn } from "@/lib/utils"
 
 interface ResultsPanelProps {
   results: QueryResult | null
@@ -50,11 +51,11 @@ export function ResultsPanel({ results, error, isLoading }: ResultsPanelProps) {
 
     return (
       <ScrollArea className="h-full w-full p-2">
-        <Table className="font-code text-sm">
+        <Table className={cn("font-code text-sm", results.isDescribe && "border")}>
           <TableHeader>
             <TableRow>
               {results.headers.map((header) => (
-                <TableHead key={header}>{header}</TableHead>
+                <TableHead key={header} className={cn(results.isDescribe && "border")}>{header}</TableHead>
               ))}
             </TableRow>
           </TableHeader>
@@ -62,7 +63,7 @@ export function ResultsPanel({ results, error, isLoading }: ResultsPanelProps) {
             {results.rows.map((row, rowIndex) => (
               <TableRow key={rowIndex}>
                 {row.map((cell, cellIndex) => (
-                  <TableCell key={cellIndex}>{String(cell)}</TableCell>
+                  <TableCell key={cellIndex} className={cn(results.isDescribe && "border")}>{String(cell)}</TableCell>
                 ))}
               </TableRow>
             ))}

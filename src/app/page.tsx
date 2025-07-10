@@ -425,17 +425,19 @@ export default function Home() {
               const lowerRest = rest.toLowerCase();
 
               const defaultMatch = rest.match(/default\s+((?:'(?:[^']|'')*'|"(?:[^"]|"")*"|current_timestamp(?:\(\))?|[^ ,]+))/i);
-              let defaultValue: string|number = "NULL";
+              let defaultValue: string|number = lowerRest.includes('not null') ? 'NULL' : 'NULL';
               if (defaultMatch) {
-                  defaultValue = defaultMatch[1];
-                  if ((defaultValue.startsWith("'") && defaultValue.endsWith("'"))) {
-                      defaultValue = defaultValue.slice(1, -1).replace(/''/g, "'");
-                  } else if (defaultValue.startsWith('"') && defaultValue.endsWith('"')) {
-                      defaultValue = defaultValue.slice(1, -1).replace(/""/g, '"');
-                  }
+                defaultValue = defaultMatch[1];
+                if ((defaultValue.startsWith("'") && defaultValue.endsWith("'"))) {
+                    defaultValue = defaultValue.slice(1, -1).replace(/''/g, "'");
+                } else if (defaultValue.startsWith('"') && defaultValue.endsWith('"')) {
+                    defaultValue = defaultValue.slice(1, -1).replace(/""/g, '"');
+                }
               }
 
-              tableSchema.rows.push([columnName, newType.trim().toUpperCase(), lowerRest.includes('not null') ? 'NO' : 'YES', '', defaultValue, '']);
+              const finalDefault = `${defaultValue}${lowerRest.includes('not null') ? ' (NOT NULL)' : ''}`;
+
+              tableSchema.rows.push([columnName, newType.trim().toUpperCase(), '', finalDefault, '']);
         
               const tableData = tempDatabases[newCurrentDb].tablesData[tableName];
               tableData.headers.push(columnName);
@@ -485,7 +487,7 @@ export default function Home() {
               const lowerRest = rest.toLowerCase();
 
               const defaultMatch = rest.match(/default\s+((?:'(?:[^']|'')*'|"(?:[^"]|"")*"|current_timestamp(?:\(\))?|[^ ,]+))/i);
-              let defaultValue: string|number = "NULL";
+              let defaultValue: string|number = lowerRest.includes('not null') ? 'NULL' : 'NULL';
               if (defaultMatch) {
                   defaultValue = defaultMatch[1];
                   if ((defaultValue.startsWith("'") && defaultValue.endsWith("'"))) {
@@ -494,10 +496,11 @@ export default function Home() {
                       defaultValue = defaultValue.slice(1, -1).replace(/""/g, '"');
                   }
               }
+              
+              const finalDefault = `${defaultValue}${lowerRest.includes('not null') ? ' (NOT NULL)' : ''}`;
 
               columnSchemaRow[1] = newType.trim().toUpperCase();
-              columnSchemaRow[2] = lowerRest.includes('not null') ? 'NO' : 'YES';
-              columnSchemaRow[4] = defaultValue;
+              columnSchemaRow[3] = finalDefault;
               
               const message = `Table '${tableName}' altered, column '${columnName}' modified.`;
               messages.push(message);
@@ -536,7 +539,7 @@ export default function Home() {
               const lowerRest = rest.toLowerCase();
 
               const defaultMatch = rest.match(/default\s+((?:'(?:[^']|'')*'|"(?:[^"]|"")*"|current_timestamp(?:\(\))?|[^ ,]+))/i);
-              let defaultValue: string|number = "NULL";
+              let defaultValue: string|number = lowerRest.includes('not null') ? 'NULL' : 'NULL';
               if (defaultMatch) {
                   defaultValue = defaultMatch[1];
                   if ((defaultValue.startsWith("'") && defaultValue.endsWith("'"))) {
@@ -546,10 +549,11 @@ export default function Home() {
                   }
               }
               
+              const finalDefault = `${defaultValue}${lowerRest.includes('not null') ? ' (NOT NULL)' : ''}`;
+              
               columnSchemaRow[0] = newColumnName;
               columnSchemaRow[1] = newType.trim().toUpperCase();
-              columnSchemaRow[2] = lowerRest.includes('not null') ? 'NO' : 'YES';
-              columnSchemaRow[4] = defaultValue;
+              columnSchemaRow[3] = finalDefault;
 
               const message = `Table '${tableName}' altered, column '${oldColumnName}' changed to '${newColumnName}'.`;
               messages.push(message);
@@ -704,8 +708,10 @@ export default function Home() {
               const rest = restStr.trim();
               const lowerRest = rest.toLowerCase();
 
+              const isNotNull = lowerRest.includes('not null');
+
               const defaultMatch = rest.match(/default\s+((?:'(?:[^']|'')*'|"(?:[^"]|"")*"|current_timestamp(?:\(\))?|[^ ,]+))/i);
-              let defaultValue: string|number = "NULL";
+              let defaultValue: string|number = isNotNull ? '' : 'NULL';
               if (defaultMatch) {
                   defaultValue = defaultMatch[1];
                   if ((defaultValue.startsWith("'") && defaultValue.endsWith("'"))) {
@@ -715,12 +721,13 @@ export default function Home() {
                   }
               }
 
+              const finalDefault = `${defaultValue}${isNotNull ? ' (NOT NULL)' : ''}`;
+
               return {
                   Field: name.replace(/["`]/g, ''),
                   Type: type ? type.trim().toUpperCase() : '',
-                  Null: lowerRest.includes('not null') ? 'NO' : 'YES',
                   Key: '',
-                  Default: defaultValue,
+                  Default: finalDefault,
                   Extra: lowerRest.includes('auto_increment') ? 'auto_increment' : ''
               };
             });
@@ -739,7 +746,9 @@ export default function Home() {
                             colSchema.Key = keyType;
                           }
                           if (keyType === 'PRI') {
-                              colSchema.Null = 'NO';
+                            if (!colSchema.Default.includes('NOT NULL')) {
+                                colSchema.Default = colSchema.Default.replace('NULL', '').trim() + ' (NOT NULL)';
+                            }
                           }
                       }
                   });
@@ -753,7 +762,9 @@ export default function Home() {
                 const restOfDefLower = restOfDef.substring(col.Type.length).toLowerCase();
                 if (restOfDefLower.includes('primary key')) {
                     col.Key = 'PRI';
-                    col.Null = 'NO';
+                    if (!col.Default.includes('NOT NULL')) {
+                        col.Default = col.Default.replace('NULL', '').trim() + ' (NOT NULL)';
+                    }
                 }
                  if (restOfDefLower.match(/unique(?:\s+key)?/)) {
                     if (!col.Key) col.Key = 'UNI';
@@ -762,11 +773,11 @@ export default function Home() {
             });
 
 
-            const newSchemaHeaders = ["Field", "Type", "Null", "Key", "Default", "Extra"];
-            const newSchemaRows = newSchemaRowsData.map(r => [r.Field, r.Type, r.Null, r.Key, r.Default, r.Extra]);
+            const newSchemaHeaders = ["Field", "Type", "Key", "Default", "Extra"];
+            const newSchemaRows = newSchemaRowsData.map(r => [r.Field, r.Type, r.Key, r.Default, r.Extra]);
             const newTableHeaders = newSchemaRowsData.map(r => r.Field);
             
-            tempDatabases[newCurrentDb].tablesSchemas[tableName] = { headers: newSchemaHeaders, rows: newSchemaRows };
+            tempDatabases[newCurrentDb].tablesSchemas[tableName] = { headers: newSchemaHeaders, rows: newSchemaRows, isDescribe: true };
             tempDatabases[newCurrentDb].tablesData[tableName] = { headers: newTableHeaders, rows: [] };
 
             const message = `Table '${tableName}' created successfully.`;
@@ -1022,9 +1033,9 @@ export default function Home() {
       const tableSchema = schema[tableName];
       const columns = tableSchema.rows.map(row => {
         let colDef = `\`${row[0]}\` ${row[1]}`;
-        if (String(row[2]).toUpperCase() === 'NO') colDef += ' NOT NULL';
-        if (String(row[5]).toLowerCase().includes('auto_increment')) colDef += ' AUTO_INCREMENT';
-        if (String(row[3]).toUpperCase() === 'PRI') colDef += ' PRIMARY KEY';
+        if (String(row[2]).toUpperCase() === 'PRI') colDef += ' PRIMARY KEY';
+        if (String(row[3]).includes('NOT NULL')) colDef += ' NOT NULL';
+        if (String(row[4]).toLowerCase().includes('auto_increment')) colDef += ' AUTO_INCREMENT';
         return `  ${colDef}`;
       }).join(',\n');
       
