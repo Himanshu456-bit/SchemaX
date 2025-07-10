@@ -1119,7 +1119,7 @@ export default function Home() {
         <main className="flex-1 overflow-hidden">
           {/* Desktop Layout */}
           <div className="h-full hidden md:flex">
-            <div className="w-[260px] shrink-0 border-r animate-border-glow">
+            <div className="w-[220px] shrink-0 border-r animate-border-glow">
               <DatabaseSidebar databases={databaseSidebarData} currentDatabase={currentDatabase} />
             </div>
             <ResizablePanelGroup direction="horizontal" className="h-full">
