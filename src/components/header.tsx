@@ -18,7 +18,7 @@ export function Header() {
         <div className="flex items-center gap-6">
           <div className="flex items-center gap-2">
             <Icons.logo className="h-6 w-6 text-primary animate-spin-slow" />
-            <h1 className="text-xl font-bold font-headline">SchemaX</h1>
+            <h1 className="text-xl font-bold font-headline text-primary">SchemaX</h1>
           </div>
         </div>
 
