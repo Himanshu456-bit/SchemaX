@@ -23,3 +23,35 @@ SchemaX is a generative AI-powered SQL editor that runs entirely in your browser
 - **UI Components**: [ShadCN UI](https://ui.shadcn.com/)
 - **Generative AI**: [Genkit](https://firebase.google.com/docs/genkit)
 - **Deployment**: [Firebase App Hosting](https://firebase.google.com/docs/app-hosting)
+
+## Future Enhancements
+
+Here are some of the impactful features planned for the future of SchemaX:
+
+#### Advanced Data Visualization
+- **Interactive Dashboards**: Build interactive charts and dashboards from query results to visually explore trends and patterns.
+- **Exportable Visuals**: Export visualizations for reporting and presentations.
+
+#### Real-Time Collaboration & Version Control
+- **Collaborative Editing**: Enable multiple users to co-edit queries and leave comments in real-time.
+- **Git Integration**: Integrate version control to track changes to queries and schema, allowing for easy reverts and team-wide consistency.
+
+#### Execution History & Undo/Redo
+- **Query History**: Maintain a detailed history of executed queries, with the ability to revert or re-run them.
+- **Undo/Redo**: Implement undo/redo functionality for all query and schema modifications.
+
+#### AI-Driven Insights & Optimization
+- **AI-Powered Explanations**: Get AI-generated explanations for complex SQL queries and errors.
+- **Query Optimization**: Receive AI-driven suggestions for query performance, security, and best practices.
+- **Conversational AI**: Use a chat-based interface for incremental query refinement and database documentation.
+
+#### Data Import/Export & Integration
+- **Flexible Data Handling**: Add support for importing and exporting data in various formats like CSV, JSON, and SQL scripts.
+- **API Integration**: Provide APIs or webhooks to connect SchemaX with external analytics and reporting tools.
+
+#### Security & Access Management
+- **Enterprise-Ready Security**: Implement user access controls, data encryption, and audit logs for secure multi-user workflows.
+
+#### Embedded Documentation & Schema Exploration
+- **Smart Schema Docs**: View and generate schema diagrams, field-level documentation, and inline notes for tables and columns using AI.
+- **Sharable Insights**: Share interactive schema documentation or query explanations with external stakeholders.
