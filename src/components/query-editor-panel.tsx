@@ -2,7 +2,7 @@
 "use client"
 
 import * as React from "react"
-import { Play, BrainCircuit, Loader2 } from "lucide-react"
+import { Play, BrainCircuit, Loader2, Trash2 } from "lucide-react"
 
 import { Button } from "@/components/ui/button"
 import { Textarea } from "@/components/ui/textarea"
@@ -63,9 +63,9 @@ export const QueryEditorPanel = React.forwardRef<HTMLTextAreaElement, QueryEdito
               placeholder="Enter your SQL query here..."
             />
             {query && (
-              <Button variant="ghost" size="icon" onClick={handleClear} className="absolute bottom-3 right-3 z-20 h-7 w-7 opacity-50 hover:opacity-100">
-                <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" className="lucide lucide-x h-4 w-4"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>
-                <span className="sr-only">Clear</span>
+               <Button variant="ghost" size="sm" onClick={handleClear} className="absolute bottom-3 right-3 z-20 h-auto px-2 py-1 opacity-50 hover:opacity-100">
+                <Trash2 className="h-4 w-4 mr-1" />
+                Clear
               </Button>
             )}
           </div>
