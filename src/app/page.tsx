@@ -1,4 +1,5 @@
 
+
 "use client"
 
 import { useState, useEffect, useMemo, useRef } from "react"
@@ -9,7 +10,7 @@ import {
   ResizablePanelGroup,
 } from "@/components/ui/resizable"
 import { Header } from "@/components/header"
-import type { QueryResult } from "@/app/types"
+import type { QueryResult, QueryAnalysis } from "@/app/types"
 import { QueryEditorPanel } from "@/components/query-editor-panel"
 import { ResultsPanel } from "@/components/results-panel"
 import { SidePanel } from "@/components/side-panel"
@@ -20,6 +21,7 @@ import { Sheet, SheetContent, SheetTrigger } from "@/components/ui/sheet"
 import { Loader } from "@/components/loader"
 import { AIHelpBox } from "@/components/ai-help-box";
 import { generateSql } from "@/ai/flows/generate-sql-flow";
+import { analyzeSql } from "@/ai/flows/analyze-sql-flow";
 
 
 const initialQuery = ""
@@ -45,9 +47,11 @@ export default function Home() {
   const [isLaunching, setIsLaunching] = useState(false)
   const [query, setQuery] = useState<string>(initialQuery)
   const [results, setResults] = useState<QueryResult | null>(null)
+  const [queryAnalysis, setQueryAnalysis] = useState<QueryAnalysis | null>(null);
   const [error, setError] = useState<string | null>(null)
   const [isLoading, setIsLoading] = useState<boolean>(false)
   const [isAiLoading, setIsAiLoading] = useState<boolean>(false);
+  const [isAnalyzing, setIsAnalyzing] = useState<boolean>(false);
   const [history, setHistory] = useState<string[]>([])
   const [databases, setDatabases] = useState<DatabaseStructure>(initialDatabases)
   const [currentDatabase, setCurrentDatabase] = useState<string | null>("schemax_db")
@@ -139,6 +143,7 @@ export default function Home() {
     setIsLoading(true)
     setError(null)
     setResults(null)
+    setQueryAnalysis(null);
     updateHistory(selectedQuery)
 
     setTimeout(() => {
@@ -1088,6 +1093,47 @@ export default function Home() {
     }
   };
 
+  const handleAnalyzeQuery = async () => {
+    const editor = queryEditorRef.current;
+    const selectedQuery = editor && editor.selectionStart !== editor.selectionEnd
+      ? editor.value.substring(editor.selectionStart, editor.selectionEnd)
+      : query;
+  
+    if (!selectedQuery.trim()) {
+      toast({ variant: "destructive", title: "Empty Query", description: "Cannot analyze an empty query." });
+      return;
+    }
+  
+    setIsAnalyzing(true);
+    setError(null);
+    setResults(null);
+    setQueryAnalysis(null);
+    setMobileView('results');
+  
+    try {
+      const dbSchema = currentDatabase ? formatSchemaForPrompt(databases, currentDatabase) : "No database selected.";
+      const response = await analyzeSql({ sqlQuery: selectedQuery, dbSchema });
+      
+      if (!response) {
+        throw new Error("AI did not return an analysis.");
+      }
+      
+      setQueryAnalysis(response);
+  
+    } catch (e: any) {
+      console.error("AI analysis failed", e);
+      setError(e.message || "Could not analyze SQL query.");
+      toast({
+        variant: "destructive",
+        title: "Analysis Error",
+        description: e.message || "Could not analyze SQL query.",
+      });
+    } finally {
+      setIsAnalyzing(false);
+    }
+  };
+
+
   const databaseSidebarData = useMemo(() => {
     return Object.entries(databases).reduce((acc, [dbName, dbContent]) => {
         acc[dbName] = { tableNames: Object.keys(dbContent.tablesSchemas).sort() };
@@ -1100,13 +1146,16 @@ export default function Home() {
     query,
     setQuery,
     onExecute: handleExecuteQuery,
+    onAnalyze: handleAnalyzeQuery,
     isLoading: isLoading || isAiLoading,
+    isAnalyzing,
   }
 
   const commonResultsPanelProps = {
     results,
+    queryAnalysis,
     error,
-    isLoading: isLoading || isAiLoading,
+    isLoading: isLoading || isAiLoading || isAnalyzing,
   }
 
   const commonSidePanelProps = {

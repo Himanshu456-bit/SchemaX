@@ -1,20 +1,21 @@
 
 "use client"
 
-import type { QueryResult } from "@/app/types"
+import type { QueryResult, QueryAnalysis } from "@/app/types"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ScrollArea } from "@/components/ui/scroll-area"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
-import { cn } from "@/lib/utils"
+import { BrainCircuit, Bot } from "lucide-react"
 
 interface ResultsPanelProps {
   results: QueryResult | null
+  queryAnalysis: QueryAnalysis | null
   error: string | null
   isLoading: boolean
 }
 
-export function ResultsPanel({ results, error, isLoading }: ResultsPanelProps) {
+export function ResultsPanel({ results, queryAnalysis, error, isLoading }: ResultsPanelProps) {
   const renderContent = () => {
     if (isLoading) {
       return (
@@ -38,6 +39,35 @@ export function ResultsPanel({ results, error, isLoading }: ResultsPanelProps) {
             </CardContent>
           </Card>
         </div>
+      )
+    }
+
+    if (queryAnalysis) {
+      return (
+        <ScrollArea className="h-full w-full p-4">
+          <div className="space-y-6">
+            <Card className="animate-border-glow">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 font-headline">
+                  <Bot className="h-6 w-6" /> Query Explanation
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="text-muted-foreground prose prose-sm dark:prose-invert">
+                <p>{queryAnalysis.explanation}</p>
+              </CardContent>
+            </Card>
+            <Card className="animate-border-glow">
+              <CardHeader>
+                <CardTitle className="flex items-center gap-2 font-headline">
+                  <BrainCircuit className="h-6 w-6" /> AI-Generated Suggestions
+                </CardTitle>
+              </CardHeader>
+              <CardContent className="text-muted-foreground prose prose-sm dark:prose-invert">
+                 <p>{queryAnalysis.suggestions}</p>
+              </CardContent>
+            </Card>
+          </div>
+        </ScrollArea>
       )
     }
 
